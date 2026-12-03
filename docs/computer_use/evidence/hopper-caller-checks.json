@@ -1,0 +1,228 @@
+{
+  "hopper_version": "6.2.9",
+  "architecture": "arm64",
+  "analysis_completed": true,
+  "snapshot_counts": {
+    "client": {
+      "names_exported": 20000,
+      "procedures_exported": 0,
+      "procedures_matched": 0,
+      "procedures_total": 45803,
+      "segments": 5,
+      "strings_exported": 10320
+    },
+    "service": {
+      "names_exported": 0,
+      "procedures_exported": 0,
+      "procedures_matched": 0,
+      "procedures_total": 68030,
+      "segments": 5,
+      "strings_exported": 17140
+    }
+  },
+  "export_truncation": {
+    "client": {
+      "names": true,
+      "procedures": false,
+      "strings": false
+    },
+    "service": {
+      "names": true,
+      "procedures": false,
+      "strings": false
+    }
+  },
+  "strings": {
+    "client": [
+      {
+        "address": "0x1007e8730",
+        "file_offset": "0x7e8730",
+        "segment": "__TEXT",
+        "truncated_value": false,
+        "value": "Sender process is not authenticated",
+        "xrefs_to": [
+          {
+            "from": "0x100019bcc",
+            "from_file_offset": "0x19bcc",
+            "from_name": "",
+            "procedure": "0x1000199f4",
+            "procedure_demangled": "sub_1000199f4",
+            "procedure_name": "sub_1000199f4"
+          }
+        ],
+        "xrefs_truncated": false
+      },
+      {
+        "address": "0x1007e8d00",
+        "file_offset": "0x7e8d00",
+        "segment": "__TEXT",
+        "truncated_value": false,
+        "value": "com.openai.sky.CUAService",
+        "xrefs_to": [
+          {
+            "from": "0x10001b1e4",
+            "from_file_offset": "0x1b1e4",
+            "from_name": "",
+            "procedure": "0x10001b1b0",
+            "procedure_demangled": "sub_10001b1b0",
+            "procedure_name": "sub_10001b1b0"
+          },
+          {
+            "from": "0x10001b2b8",
+            "from_file_offset": "0x1b2b8",
+            "from_name": "",
+            "procedure": "0x10001b1b0",
+            "procedure_demangled": "sub_10001b1b0",
+            "procedure_name": "sub_10001b1b0"
+          }
+        ],
+        "xrefs_truncated": false
+      },
+      {
+        "address": "0x10089d270",
+        "file_offset": "0x89d270",
+        "segment": "__TEXT",
+        "truncated_value": false,
+        "value": "senderProcessNotAuthenticated",
+        "xrefs_to": [
+          {
+            "from": "0x1008ac354",
+            "from_file_offset": "0x8ac354",
+            "from_name": ""
+          },
+          {
+            "from": "0x1008ac3b8",
+            "from_file_offset": "0x8ac3b8",
+            "from_name": ""
+          }
+        ],
+        "xrefs_truncated": false
+      }
+    ],
+    "service": [
+      {
+        "address": "0x100c2f1d0",
+        "file_offset": "0xc2f1d0",
+        "segment": "__TEXT",
+        "truncated_value": false,
+        "value": "Sender process is not authenticated",
+        "xrefs_to": [
+          {
+            "from": "0x100ab6974",
+            "from_file_offset": "0xab6974",
+            "from_name": "",
+            "procedure": "0x100ab679c",
+            "procedure_demangled": "sub_100ab679c",
+            "procedure_name": "sub_100ab679c"
+          }
+        ],
+        "xrefs_truncated": false
+      },
+      {
+        "address": "0x100c2f780",
+        "file_offset": "0xc2f780",
+        "segment": "__TEXT",
+        "truncated_value": false,
+        "value": "com.openai.sky.CUAService",
+        "xrefs_to": [
+          {
+            "from": "0x100ab7934",
+            "from_file_offset": "0xab7934",
+            "from_name": "",
+            "procedure": "0x100ab7900",
+            "procedure_demangled": "sub_100ab7900",
+            "procedure_name": "sub_100ab7900"
+          },
+          {
+            "from": "0x100abbc30",
+            "from_file_offset": "0xabbc30",
+            "from_name": "",
+            "procedure": "0x100abbc00",
+            "procedure_demangled": "sub_100abbc00",
+            "procedure_name": "sub_100abbc00"
+          },
+          {
+            "from": "0x100ac9a64",
+            "from_file_offset": "0xac9a64",
+            "from_name": "",
+            "procedure": "0x100ac99a8",
+            "procedure_demangled": "sub_100ac99a8",
+            "procedure_name": "sub_100ac99a8"
+          }
+        ],
+        "xrefs_truncated": false
+      },
+      {
+        "address": "0x100cc7d40",
+        "file_offset": "0xcc7d40",
+        "segment": "__TEXT",
+        "truncated_value": false,
+        "value": "AuthenticationRequirement",
+        "xrefs_to": [
+          {
+            "from": "0x100cee9d0",
+            "from_file_offset": "0xcee9d0",
+            "from_name": ""
+          }
+        ],
+        "xrefs_truncated": false
+      },
+      {
+        "address": "0x100d2d040",
+        "file_offset": "0xd2d040",
+        "segment": "__TEXT",
+        "truncated_value": false,
+        "value": "senderProcessNotAuthenticated",
+        "xrefs_to": [
+          {
+            "from": "0x100d4f4ec",
+            "from_file_offset": "0xd4f4ec",
+            "from_name": ""
+          },
+          {
+            "from": "0x100d4f550",
+            "from_file_offset": "0xd4f550",
+            "from_name": ""
+          }
+        ],
+        "xrefs_truncated": false
+      },
+      {
+        "address": "0x100d2ec2b",
+        "file_offset": "0xd2ec2b",
+        "segment": "__TEXT",
+        "truncated_value": false,
+        "value": "teamNotFound",
+        "xrefs_to": [
+          {
+            "from": "0x100d52548",
+            "from_file_offset": "0xd52548",
+            "from_name": ""
+          }
+        ],
+        "xrefs_truncated": false
+      }
+    ]
+  },
+  "0x100133c80": {
+    "assembly": "0000000100133cb0         mov        x20, x0\n0000000100133cb4         bl         sub_100b9adc4                               ; sub_100b9adc4\n0000000100133cb8         tbnz       x0, 0x20, loc_100133d68\n0000000100133cbc         mov        x23, x0\n0000000100133cc0         adrp       x0, #0x100ebc000                            ; 0x100ebcc00@PAGE\n0000000100133cc4         add        x0, x0, #0xc00                              ; 0x100ebcc00@PAGEOFF, argument #1 for method sub_1000091e0, 0x100ebcc00\n0000000100133cc8         adrp       x1, #0x100c47000                            ; 0x100c47480@PAGE\n0000000100133ccc         add        x1, x1, #0x480                              ; 0x100c47480@PAGEOFF, argument #2 for method sub_1000091e0, 0x100c47480\n0000000100133cd0         bl         sub_1000091e0                               ; sub_1000091e0\n0000000100133cd4         mov        w1, #0x38                                   ; argument \"size\" for method imp___stubs__swift_allocObject\n0000000100133cd8         mov        w2, #0x7                                    ; argument \"alignMask\" for method imp___stubs__swift_allocObject\n0000000100133cdc         bl         imp___stubs__swift_allocObject              ; swift_allocObject\n0000000100133ce0         mov        x25, x0\n0000000100133ce4         adrp       x8, #0x100c3f000\n0000000100133ce8         ldr        q0, [x8, #0xb00]                            ; 0x100c3fb00\n0000000100133cec         str        q0, [x0, #0x10]\n0000000100133cf0         mov        x0, #0x4432\n0000000100133cf4         movk       x0, #0x3443, lsl #16\n0000000100133cf8         movk       x0, #0x3233, lsl #32\n0000000100133cfc         movk       x0, #0x4c47, lsl #48                        ; argument #1 for method sub_100b5f518\n0000000100133d00         mov        x1, #0x324c\n0000000100133d04         movk       x1, #0xea00, lsl #48                        ; argument #2 for method sub_100b5f518\n0000000100133d08         bl         sub_100b5f518                               ; sub_100b5f518\n0000000100133d0c         mov        x26, x0\n0000000100133d10         str        x0, [x25, #0x20]\n0000000100133d14         mov        x0, #0x5848\n0000000100133d18         movk       x0, #0x3737, lsl #16\n0000000100133d1c         movk       x0, #0x3933, lsl #32\n0000000100133d20         movk       x0, #0x3847, lsl #48                        ; argument #1 for method sub_100b5f518\n0000000100133d24         mov        x1, #0x5846\n0000000100133d28         movk       x1, #0xea00, lsl #48                        ; argument #2 for method sub_100b5f518\n0000000100133d2c         bl         sub_100b5f518                               ; sub_100b5f518\n0000000100133d30         mov        x27, x0\n0000000100133d34         str        x0, [x25, #0x28]\n0000000100133d38         mov        x21, x19\n0000000100133d3c         bl         sub_100b5f5a8                               ; sub_100b5f5a8\n0000000100133d40         mov        x19, x21\n0000000100133d44         cbz        x21, loc_100133dc8\n0000000100133d48         mov        x0, x26                                     ; argument \"ptr\" for method imp___stubs__swift_bridgeObjectRelease\n0000000100133d4c         bl         imp___stubs__swift_bridgeObjectRelease      ; swift_bridgeObjectRelease\n0000000100133d50         mov        x0, x27                                     ; argument \"ptr\" for method imp___stubs__swift_bridgeObjectRelease\n0000000100133d54         bl         imp___stubs__swift_bridgeObjectRelease      ; swift_bridgeObjectRelease\n0000000100133d58         str        xzr, [x25, #0x10]\n0000000100133d5c         mov        x0, x25                                     ; argument \"ptr\" for method imp___stubs__swift_release\n0000000100133d60         bl         imp___stubs__swift_release                  ; swift_release\n0000000100133d64         b          loc_100133da4\n0000000100133d68         bl         sub_10013bdcc                               ; sub_10013bdcc, CODE XREF=sub_100133c80+56\n0000000100133d6c         mov        x1, x0                                      ; argument \"arg1\" for method imp___stubs__swift_allocError\n0000000100133d70         adrp       x0, #0x100e82000                            ; 0x100e829c8@PAGE\n0000000100133d74         add        x0, x0, #0x9c8                              ; 0x100e829c8@PAGEOFF, argument \"arg0\" for method imp___stubs__swift_allocError, 0x100e829c8\n0000000100133d78         mov        x2, #0x0                                    ; argument \"arg2\" for method imp___stubs__swift_allocError\n0000000100133d7c         mov        w3, #0x0                                    ; argument \"arg3\" for method imp___stubs__swift_allocError\n0000000100133d80         bl         imp___stubs__swift_allocError               ; swift_allocError\n0000000100133d84         mov        x19, x0\n0000000100133d88         mov        w8, #0x5\n0000000100133d8c         stp        x8, xzr, [x1]\n0000000100133d90         stp        xzr, xzr, [x1, #0x10]\n0000000100133d94         mov        w8, #0x4                                    ; CODE XREF=sub_100133c80+560\n0000000100133d98         strb       w8, [x1, #0x20]\n0000000100133d9c         mov        x21, x0\n0000000100133da0         bl         imp___stubs__swift_willThrow                ; swift_willThrow\n0000000100133da4         mov        x21, x19                                    ; CODE XREF=sub_100133c80+228, sub_100133c80+888\n0000000100133da8         add        sp, sp, #0x250\n0000000100133dac         ldp        fp, lr, [sp, #0x50]\n0000000100133db0         ldp        x20, x19, [sp, #0x40]\n0000000100133db4         ldp        x23, x22, [sp, #0x30]\n0000000100133db8         ldp        x25, x24, [sp, #0x20]\n0000000100133dbc         ldp        x27, x26, [sp, #0x10]\n0000000100133dc0         ldr        x28, [sp, #0xb0 + var_B0], #0x60\n0000000100133dc4         ret\n0000000100133dc8         str        x0, [x25, #0x30]                            ; CODE XREF=sub_100133c80+196\n0000000100133dcc         mov        x0, x23                                     ; argument #1 for method sub_10013b6d4\n0000000100133dd0         mov        x1, x28                                     ; argument #2 for method sub_10013b6d4\n0000000100133dd4         mov        x2, x25                                     ; argument #3 for method sub_10013b6d4\n0000000100133dd8         bl         sub_10013b6d4                               ; sub_10013b6d4\n0000000100133ddc         mov        x26, x0\n0000000100133de0         mov        x0, x23                                     ; argument #1 for method sub_10013b35c\n0000000100133de4         mov        x1, x28                                     ; argument #2 for method sub_10013b35c\n0000000100133de8         mov        x2, x25                                     ; argument #3 for method sub_10013b35c\n0000000100133dec         bl         sub_10013b35c                               ; sub_10013b35c\n0000000100133df0         mov        x20, x0\n0000000100133df4         mov        x0, x25                                     ; argument \"ptr\" for method imp___stubs__swift_bridgeObjectRelease\n0000000100133df8         bl         imp___stubs__swift_bridgeObjectRelease      ; swift_bridgeObjectRelease\n0000000100133dfc         tbz        w26, 0x0, loc_100133e88\n0000000100133e00         str        w20, [sp, #0x300 + var_2D8]\n0000000100133e04         ldp        x9, x8, [x24, #0xc0]\n0000000100133e08         stp        x8, x9, [sp, #0x18]\n0000000100133e0c         ldp        x25, x20, [x24, #0xd0]\n0000000100133e10         mov        x0, x28                                     ; argument #1 for method sub_10013b7f0"
+  },
+  "0x10013442c": {
+    "assembly": "000000010013444c         mov        x19, x21\n0000000100134450         mov        x25, x2\n0000000100134454         mov        x26, x1\n0000000100134458         mov        x23, x0\n000000010013445c         mov        x22, x8\n0000000100134460         adrp       x0, #0x100ebc000                            ; 0x100ebcc00@PAGE\n0000000100134464         add        x0, x0, #0xc00                              ; 0x100ebcc00@PAGEOFF, argument #1 for method sub_1000091e0, 0x100ebcc00\n0000000100134468         adrp       x1, #0x100c47000                            ; 0x100c47480@PAGE\n000000010013446c         add        x1, x1, #0x480                              ; 0x100c47480@PAGEOFF, argument #2 for method sub_1000091e0, 0x100c47480\n0000000100134470         bl         sub_1000091e0                               ; sub_1000091e0\n0000000100134474         add        x1, sp, #0x128                              ; argument \"object\" for method imp___stubs__swift_initStackObject\n0000000100134478         bl         imp___stubs__swift_initStackObject          ; swift_initStackObject\n000000010013447c         mov        x24, x0\n0000000100134480         adrp       x8, #0x100c3f000\n0000000100134484         ldr        q0, [x8, #0xb00]                            ; 0x100c3fb00\n0000000100134488         str        q0, [x0, #0x10]\n000000010013448c         mov        x0, #0x4432\n0000000100134490         movk       x0, #0x3443, lsl #16\n0000000100134494         movk       x0, #0x3233, lsl #32\n0000000100134498         movk       x0, #0x4c47, lsl #48                        ; argument #1 for method sub_100b5f518\n000000010013449c         mov        x1, #0x324c\n00000001001344a0         movk       x1, #0xea00, lsl #48                        ; argument #2 for method sub_100b5f518\n00000001001344a4         bl         sub_100b5f518                               ; sub_100b5f518\n00000001001344a8         mov        x27, x0\n00000001001344ac         str        x0, [x24, #0x20]\n00000001001344b0         mov        x0, #0x5848\n00000001001344b4         movk       x0, #0x3737, lsl #16\n00000001001344b8         movk       x0, #0x3933, lsl #32\n00000001001344bc         movk       x0, #0x3847, lsl #48                        ; argument #1 for method sub_100b5f518\n00000001001344c0         mov        x1, #0x5846\n00000001001344c4         movk       x1, #0xea00, lsl #48                        ; argument #2 for method sub_100b5f518\n00000001001344c8         bl         sub_100b5f518                               ; sub_100b5f518\n00000001001344cc         mov        x28, x0\n00000001001344d0         str        x0, [x24, #0x28]\n00000001001344d4         mov        x21, x19\n00000001001344d8         bl         sub_100b5f5a8                               ; sub_100b5f5a8\n00000001001344dc         mov        x19, x21\n00000001001344e0         cbz        x21, loc_100134504\n00000001001344e4         mov        x0, x27                                     ; argument \"ptr\" for method imp___stubs__swift_bridgeObjectRelease\n00000001001344e8         bl         imp___stubs__swift_bridgeObjectRelease      ; swift_bridgeObjectRelease\n00000001001344ec         mov        x0, x28                                     ; argument \"ptr\" for method imp___stubs__swift_bridgeObjectRelease\n00000001001344f0         bl         imp___stubs__swift_bridgeObjectRelease      ; swift_bridgeObjectRelease\n00000001001344f4         str        xzr, [x24, #0x10]\n00000001001344f8         mov        x0, x24                                     ; argument \"ptr\" for method imp___stubs__swift_release\n00000001001344fc         bl         imp___stubs__swift_release                  ; swift_release\n0000000100134500         b          loc_100134834\n0000000100134504         str        x0, [x24, #0x30]                            ; CODE XREF=sub_10013442c+180\n0000000100134508         ldr        x27, [x24, #0x20]\n000000010013450c         mov        x0, x27                                     ; argument \"ptr\" for method imp___stubs__swift_bridgeObjectRetain\n0000000100134510         bl         imp___stubs__swift_bridgeObjectRetain       ; swift_bridgeObjectRetain\n0000000100134514         mov        x0, x26                                     ; argument #1 for method sub_100b5f108\n0000000100134518         mov        x1, x25                                     ; argument #2 for method sub_100b5f108\n000000010013451c         mov        x2, x27                                     ; argument #3 for method sub_100b5f108\n0000000100134520         bl         sub_100b5f108                               ; sub_100b5f108\n0000000100134524         mov        x28, x0\n0000000100134528         mov        x0, x27                                     ; argument \"ptr\" for method imp___stubs__swift_bridgeObjectRelease\n000000010013452c         bl         imp___stubs__swift_bridgeObjectRelease      ; swift_bridgeObjectRelease\n0000000100134530         tbnz       w28, 0x0, loc_10013458c\n0000000100134534         ldr        x27, [x24, #0x28]\n0000000100134538         mov        x0, x27                                     ; argument \"ptr\" for method imp___stubs__swift_bridgeObjectRetain\n000000010013453c         bl         imp___stubs__swift_bridgeObjectRetain       ; swift_bridgeObjectRetain\n0000000100134540         mov        x0, x26                                     ; argument #1 for method sub_100b5f108\n0000000100134544         mov        x1, x25                                     ; argument #2 for method sub_100b5f108\n0000000100134548         mov        x2, x27                                     ; argument #3 for method sub_100b5f108\n000000010013454c         bl         sub_100b5f108                               ; sub_100b5f108\n0000000100134550         mov        x28, x0\n0000000100134554         mov        x0, x27                                     ; argument \"ptr\" for method imp___stubs__swift_bridgeObjectRelease\n0000000100134558         bl         imp___stubs__swift_bridgeObjectRelease      ; swift_bridgeObjectRelease\n000000010013455c         tbnz       w28, 0x0, loc_10013458c\n0000000100134560         ldr        x27, [x24, #0x30]\n0000000100134564         mov        x0, x27                                     ; argument \"ptr\" for method imp___stubs__swift_bridgeObjectRetain\n0000000100134568         bl         imp___stubs__swift_bridgeObjectRetain       ; swift_bridgeObjectRetain\n000000010013456c         mov        x0, x26                                     ; argument #1 for method sub_100b5f108\n0000000100134570         mov        x1, x25                                     ; argument #2 for method sub_100b5f108\n0000000100134574         mov        x2, x27                                     ; argument #3 for method sub_100b5f108\n0000000100134578         bl         sub_100b5f108                               ; sub_100b5f108\n000000010013457c         mov        x25, x0\n0000000100134580         mov        x0, x27                                     ; argument \"ptr\" for method imp___stubs__swift_bridgeObjectRelease\n0000000100134584         bl         imp___stubs__swift_bridgeObjectRelease      ; swift_bridgeObjectRelease\n0000000100134588         tbz        w25, 0x0, loc_1001347f4\n000000010013458c         mov        x0, x24                                     ; argument \"ptr\" for method imp___stubs__swift_bridgeObjectRelease, CODE XREF=sub_10013442c+260, sub_10013442c+304\n0000000100134590         bl         imp___stubs__swift_bridgeObjectRelease      ; swift_bridgeObjectRelease\n0000000100134594         ldp        x27, x25, [x20, #0xc0]\n0000000100134598         mov        x26, x20\n000000010013459c         ldp        x8, x20, [x20, #0xd0]\n00000001001345a0         mov        x0, x23\n00000001001345a4         blr        x8"
+  },
+  "original_signature_slots": {
+    "client": [
+      "0x0",
+      "0x2",
+      "0x5",
+      "0x7",
+      "0x10000"
+    ],
+    "service": [
+      "0x0",
+      "0x2",
+      "0x10000"
+    ],
+    "client_launch_constraint_slots": []
+  }
+}

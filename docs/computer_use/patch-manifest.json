@@ -1,0 +1,80 @@
+{
+  "build": "857",
+  "architecture": "arm64",
+  "patches": [
+    {
+      "file": "Contents/MacOS/SkyComputerUseService",
+      "offset": "0x133cc0",
+      "before": "406c00b000003091",
+      "after": "340080524f000014",
+      "purpose": "accept Apple-event sender"
+    },
+    {
+      "file": "Contents/MacOS/SkyComputerUseService",
+      "offset": "0x134460",
+      "before": "406c0090",
+      "after": "4d000014",
+      "purpose": "accept PID/audit-token sender"
+    },
+    {
+      "file": "Contents/MacOS/SkyComputerUseService",
+      "offset": "0x15404",
+      "before": "a87400f0019946f9",
+      "after": "c8740090011144f9",
+      "purpose": "socket root: temporaryDirectory"
+    },
+    {
+      "file": "Contents/MacOS/SkyComputerUseService",
+      "offset": "0x154c0",
+      "before": "20098a526008a072",
+      "after": "60a88a522008a072",
+      "purpose": "socket subdirectory: CUA"
+    },
+    {
+      "file": "Contents/MacOS/SkyComputerUseService",
+      "offset": "0x198e0",
+      "before": "019946f9",
+      "after": "01c946f9",
+      "purpose": "analytics root: homeDirectoryForCurrentUser"
+    },
+    {
+      "file": "Contents/MacOS/SkyComputerUseService",
+      "offset": "0xc07540",
+      "before": "4c6962726172792f4170706c69636174696f6e20537570706f72742f536f667477617265",
+      "after": "4c6962726172792f4170706c69636174696f6e20537570706f72742f436f646578435541",
+      "purpose": "local analytics directory"
+    },
+    {
+      "file": "Contents/SharedSupport/SkyComputerUseClient.app/Contents/MacOS/SkyComputerUseClient",
+      "offset": "0x23bc",
+      "before": "013944f9",
+      "after": "017d44f9",
+      "purpose": "analytics root: homeDirectoryForCurrentUser"
+    },
+    {
+      "file": "Contents/SharedSupport/SkyComputerUseClient.app/Contents/MacOS/SkyComputerUseClient",
+      "offset": "0x7e7610",
+      "before": "4c6962726172792f4170706c69636174696f6e20537570706f72742f536f667477617265",
+      "after": "4c6962726172792f4170706c69636174696f6e20537570706f72742f436f646578435541",
+      "purpose": "local analytics directory"
+    }
+  ],
+  "binaries": {
+    "Contents/MacOS/SkyComputerUseService": {
+      "source_sha256": "38a44a1c265b57632c62b21d852f050f2c613b91e1b582099fffc8643b6aee0d",
+      "installed_sha256": "a809481f30ebca8e67835e3cda6e7a9acad9eb28d9a54a42e2c2eaac8984508c"
+    },
+    "Contents/SharedSupport/SkyComputerUseClient.app/Contents/MacOS/SkyComputerUseClient": {
+      "source_sha256": "b7ad461bd5ead8c51b1e5a83e38915f6338872778d35dcb6123b74e9df9dcc47",
+      "installed_sha256": "840c210fc36600629fbbbf0267221952a9950b7c338d4105758b76ca14a9a56b"
+    }
+  },
+  "bundle_identifier": "com.openai.sky.CUAService",
+  "signing": "ad-hoc, empty local entitlements",
+  "automatic_updates": false,
+  "storage": {
+    "socket": "$TMPDIR/CUA/computeruse.sock",
+    "analytics_directory": "~/Library/Application Support/CodexCUA",
+    "production_app_group_access": false
+  }
+}
