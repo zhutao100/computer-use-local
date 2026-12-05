@@ -1,0 +1,307 @@
+{
+  "bundle_identifier": "com.openai.sky.CUAService",
+  "bundle_version": "1.0",
+  "bundle_build": "857",
+  "executables": [
+    {
+      "executable": "Contents/MacOS/SkyComputerUseService",
+      "signing_target": ".",
+      "role": "main_executable",
+      "sha256": "983b08092f98d4b0c7134d13d5a4f56b3a8bc9e12b18a7fac28248272ca6e5cb",
+      "identity": {
+        "Identifier": "com.openai.sky.CUAService",
+        "CDHash": "efe714d26204a9d6c2ff4297c34b6af0536bfe3b",
+        "Signature": "adhoc",
+        "TeamIdentifier": "not set"
+      },
+      "entitlements": {},
+      "requirements": "# designated => cdhash H\"efe714d26204a9d6c2ff4297c34b6af0536bfe3b\"",
+      "slices": [
+        {
+          "architecture": "arm64",
+          "slots": [
+            {
+              "slot": "0x0",
+              "name": "code-directory",
+              "size": 34994
+            },
+            {
+              "slot": "0x2",
+              "name": "requirements",
+              "size": 12
+            },
+            {
+              "slot": "0x5",
+              "name": "entitlements",
+              "size": 189
+            },
+            {
+              "slot": "0x7",
+              "name": "DER-entitlements",
+              "size": 15
+            },
+            {
+              "slot": "0x10000",
+              "name": "CMS",
+              "size": 8
+            }
+          ]
+        }
+      ],
+      "verification": {
+        "passed": true,
+        "diagnostic": ""
+      }
+    },
+    {
+      "executable": "Contents/SharedSupport/Codex Computer Use Installer.app/Contents/MacOS/Codex Computer Use Installer",
+      "signing_target": "Contents/SharedSupport/Codex Computer Use Installer.app",
+      "role": "nested_app_executable",
+      "sha256": "e95fd5cd3a968383497d6bb7d3f74624c6053f704357976c35acb14a29542a01",
+      "identity": {
+        "Identifier": "com.openai.sky.CUAService.AuthorizationPluginInstaller",
+        "CDHash": "ee42c308a950706806c782a9753d6f9c5322cd30",
+        "Signature": "adhoc",
+        "TeamIdentifier": "not set"
+      },
+      "entitlements": {},
+      "requirements": "# designated => cdhash H\"ee42c308a950706806c782a9753d6f9c5322cd30\"",
+      "slices": [
+        {
+          "architecture": "arm64",
+          "slots": [
+            {
+              "slot": "0x0",
+              "name": "code-directory",
+              "size": 527
+            },
+            {
+              "slot": "0x2",
+              "name": "requirements",
+              "size": 12
+            },
+            {
+              "slot": "0x5",
+              "name": "entitlements",
+              "size": 189
+            },
+            {
+              "slot": "0x7",
+              "name": "DER-entitlements",
+              "size": 15
+            },
+            {
+              "slot": "0x10000",
+              "name": "CMS",
+              "size": 8
+            }
+          ]
+        }
+      ],
+      "verification": {
+        "passed": true,
+        "diagnostic": ""
+      }
+    },
+    {
+      "executable": "Contents/SharedSupport/Codex Computer Use Installer.app/Contents/Resources/CodexComputerUseAuthorizationPluginInstallerTool",
+      "signing_target": "Contents/SharedSupport/Codex Computer Use Installer.app/Contents/Resources/CodexComputerUseAuthorizationPluginInstallerTool",
+      "role": "nested_app_executable",
+      "sha256": "d4a702a7ac29563c82fdffef8e3e6386374d25ab2dc6d07ca065e5fceacee82d",
+      "identity": {
+        "Identifier": "CodexComputerUseAuthorizationPluginInstallerTool-55554944bfc124f3c74d3a9c8ed8efc9f53e0d21",
+        "CDHash": "4a74117e35ffba24fc771f087454619165c74857",
+        "Signature": "adhoc",
+        "TeamIdentifier": "not set"
+      },
+      "entitlements": {},
+      "requirements": "# designated => cdhash H\"4a74117e35ffba24fc771f087454619165c74857\"",
+      "slices": [
+        {
+          "architecture": "arm64",
+          "slots": [
+            {
+              "slot": "0x0",
+              "name": "code-directory",
+              "size": 626
+            },
+            {
+              "slot": "0x2",
+              "name": "requirements",
+              "size": 12
+            },
+            {
+              "slot": "0x5",
+              "name": "entitlements",
+              "size": 189
+            },
+            {
+              "slot": "0x7",
+              "name": "DER-entitlements",
+              "size": 15
+            },
+            {
+              "slot": "0x10000",
+              "name": "CMS",
+              "size": 8
+            }
+          ]
+        }
+      ],
+      "verification": {
+        "passed": true,
+        "diagnostic": ""
+      }
+    },
+    {
+      "executable": "Contents/SharedSupport/Codex Computer Use Installer.app/Contents/Resources/CodexComputerUseAuthorizationPlugin.bundle/Contents/MacOS/CodexComputerUseAuthorizationPlugin",
+      "signing_target": "Contents/SharedSupport/Codex Computer Use Installer.app/Contents/Resources/CodexComputerUseAuthorizationPlugin.bundle",
+      "role": "plugin_bundle_executable",
+      "sha256": "b75910ae14a7c7378b35e63a85c68dbf8a7febb8d25cbe43abfe5f5f5d38893c",
+      "identity": {
+        "Identifier": "com.openai.sky.CUAService.AuthorizationPlugin",
+        "CDHash": "e605644baa613cd8c0ded767d44eac1bfa71e151",
+        "Signature": "adhoc",
+        "TeamIdentifier": "not set"
+      },
+      "entitlements": {},
+      "requirements": "# designated => cdhash H\"e605644baa613cd8c0ded767d44eac1bfa71e151\"",
+      "slices": [
+        {
+          "architecture": "arm64",
+          "slots": [
+            {
+              "slot": "0x0",
+              "name": "code-directory",
+              "size": 358
+            },
+            {
+              "slot": "0x2",
+              "name": "requirements",
+              "size": 12
+            },
+            {
+              "slot": "0x10000",
+              "name": "CMS",
+              "size": 8
+            }
+          ]
+        }
+      ],
+      "verification": {
+        "passed": true,
+        "diagnostic": ""
+      }
+    },
+    {
+      "executable": "Contents/SharedSupport/SkyComputerUseClient.app/Contents/MacOS/SkyComputerUseClient",
+      "signing_target": "Contents/SharedSupport/SkyComputerUseClient.app",
+      "role": "nested_app_executable",
+      "sha256": "49f515cc7b96bac1605c40b973aad2f01b58d6902e715c40708654a0cf8f8c1e",
+      "identity": {
+        "Identifier": "com.openai.sky.CUAService.cli",
+        "CDHash": "95f6e4ba223f589c6fe4c53034eb155c9838175d",
+        "Signature": "adhoc",
+        "TeamIdentifier": "not set"
+      },
+      "entitlements": {},
+      "requirements": "# designated => cdhash H\"95f6e4ba223f589c6fe4c53034eb155c9838175d\"",
+      "slices": [
+        {
+          "architecture": "arm64",
+          "slots": [
+            {
+              "slot": "0x0",
+              "name": "code-directory",
+              "size": 23286
+            },
+            {
+              "slot": "0x2",
+              "name": "requirements",
+              "size": 12
+            },
+            {
+              "slot": "0x5",
+              "name": "entitlements",
+              "size": 189
+            },
+            {
+              "slot": "0x7",
+              "name": "DER-entitlements",
+              "size": 15
+            },
+            {
+              "slot": "0x10000",
+              "name": "CMS",
+              "size": 8
+            }
+          ]
+        }
+      ],
+      "verification": {
+        "passed": true,
+        "diagnostic": ""
+      }
+    },
+    {
+      "executable": "Contents/SharedSupport/CUALockScreenGuardian.app/Contents/MacOS/CUALockScreenGuardian",
+      "signing_target": "Contents/SharedSupport/CUALockScreenGuardian.app",
+      "role": "nested_app_executable",
+      "sha256": "9d948c2c61e804cee0ed3f71d03b39ac171508ac91f3bacd9f35a88a4ab4a954",
+      "identity": {
+        "Identifier": "com.openai.sky.CUAService.guardian",
+        "CDHash": "afd8db24b60826e0751ac7cb6b1344b29ccd59ec",
+        "Signature": "adhoc",
+        "TeamIdentifier": "not set"
+      },
+      "entitlements": {},
+      "requirements": "# designated => cdhash H\"afd8db24b60826e0751ac7cb6b1344b29ccd59ec\"",
+      "slices": [
+        {
+          "architecture": "arm64",
+          "slots": [
+            {
+              "slot": "0x0",
+              "name": "code-directory",
+              "size": 34235
+            },
+            {
+              "slot": "0x2",
+              "name": "requirements",
+              "size": 12
+            },
+            {
+              "slot": "0x5",
+              "name": "entitlements",
+              "size": 189
+            },
+            {
+              "slot": "0x7",
+              "name": "DER-entitlements",
+              "size": 15
+            },
+            {
+              "slot": "0x10000",
+              "name": "CMS",
+              "size": 8
+            }
+          ]
+        }
+      ],
+      "verification": {
+        "passed": true,
+        "diagnostic": ""
+      }
+    }
+  ],
+  "inside_out_signing_order": [
+    "Contents/SharedSupport/Codex Computer Use Installer.app/Contents/Resources/CodexComputerUseAuthorizationPlugin.bundle",
+    "Contents/SharedSupport/Codex Computer Use Installer.app/Contents/Resources/CodexComputerUseAuthorizationPluginInstallerTool",
+    "Contents/SharedSupport/CUALockScreenGuardian.app",
+    "Contents/SharedSupport/Codex Computer Use Installer.app",
+    "Contents/SharedSupport/SkyComputerUseClient.app",
+    "."
+  ],
+  "requirement_resources": [],
+  "provisioning_profiles": []
+}

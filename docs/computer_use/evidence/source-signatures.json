@@ -1,0 +1,307 @@
+{
+  "bundle_identifier": "com.openai.sky.CUAService",
+  "bundle_version": "1.0",
+  "bundle_build": "857",
+  "executables": [
+    {
+      "executable": "Contents/MacOS/SkyComputerUseService",
+      "signing_target": ".",
+      "role": "main_executable",
+      "sha256": "9fb6b35012117308f65cac897f42a699df5cc5ae97b8320e2e6c3bb7c2baa515",
+      "identity": {
+        "Identifier": "com.openai.sky.CUAService",
+        "CDHash": "525b24d15a4ca79efcd7651dcc2f2a444980cbd5",
+        "TeamIdentifier": "2DC432GLL2"
+      },
+      "entitlements": {},
+      "requirements": "designated => identifier \"com.openai.sky.CUAService\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"2DC432GLL2\"",
+      "slices": [
+        {
+          "architecture": "arm64",
+          "slots": [
+            {
+              "slot": "0x0",
+              "name": "code-directory",
+              "size": 138885
+            },
+            {
+              "slot": "0x2",
+              "name": "requirements",
+              "size": 188
+            },
+            {
+              "slot": "0x5",
+              "name": "entitlements",
+              "size": 583
+            },
+            {
+              "slot": "0x7",
+              "name": "DER-entitlements",
+              "size": 265
+            },
+            {
+              "slot": "0x10000",
+              "name": "CMS",
+              "size": 9054
+            }
+          ]
+        }
+      ],
+      "verification": {
+        "passed": true,
+        "diagnostic": ""
+      }
+    },
+    {
+      "executable": "Contents/SharedSupport/Codex Computer Use Installer.app/Contents/MacOS/Codex Computer Use Installer",
+      "signing_target": "Contents/SharedSupport/Codex Computer Use Installer.app",
+      "role": "nested_app_executable",
+      "sha256": "95323eb4cfb77f58130ba0fffa28f3645b8b4de1b8aac2fec5ab14a642a93162",
+      "identity": {
+        "Identifier": "com.openai.sky.CUAService.AuthorizationPluginInstaller",
+        "CDHash": "1ee1dd54d930cfb27022a3dfed64179271814403",
+        "TeamIdentifier": "2DC432GLL2"
+      },
+      "entitlements": {},
+      "requirements": "designated => identifier \"com.openai.sky.CUAService.AuthorizationPluginInstaller\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"2DC432GLL2\"",
+      "slices": [
+        {
+          "architecture": "arm64",
+          "slots": [
+            {
+              "slot": "0x0",
+              "name": "code-directory",
+              "size": 994
+            },
+            {
+              "slot": "0x2",
+              "name": "requirements",
+              "size": 216
+            },
+            {
+              "slot": "0x5",
+              "name": "entitlements",
+              "size": 188
+            },
+            {
+              "slot": "0x7",
+              "name": "DER-entitlements",
+              "size": 15
+            },
+            {
+              "slot": "0x10000",
+              "name": "CMS",
+              "size": 9054
+            }
+          ]
+        }
+      ],
+      "verification": {
+        "passed": true,
+        "diagnostic": ""
+      }
+    },
+    {
+      "executable": "Contents/SharedSupport/Codex Computer Use Installer.app/Contents/Resources/CodexComputerUseAuthorizationPluginInstallerTool",
+      "signing_target": "Contents/SharedSupport/Codex Computer Use Installer.app/Contents/Resources/CodexComputerUseAuthorizationPluginInstallerTool",
+      "role": "nested_app_executable",
+      "sha256": "5b1fc1dea5dc47674835d4a1d3abc7aef1abf28f2f20132f069e22be85481b40",
+      "identity": {
+        "Identifier": "CodexComputerUseAuthorizationPluginInstallerTool-55554944bfc124f3c74d3a9c8ed8efc9f53e0d21",
+        "CDHash": "53ac8c8c938f996286e89e352b3cb7330903f894",
+        "TeamIdentifier": "2DC432GLL2"
+      },
+      "entitlements": {},
+      "requirements": "designated => identifier \"CodexComputerUseAuthorizationPluginInstallerTool-55554944bfc124f3c74d3a9c8ed8efc9f53e0d21\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"2DC432GLL2\"",
+      "slices": [
+        {
+          "architecture": "arm64",
+          "slots": [
+            {
+              "slot": "0x0",
+              "name": "code-directory",
+              "size": 1221
+            },
+            {
+              "slot": "0x2",
+              "name": "requirements",
+              "size": 252
+            },
+            {
+              "slot": "0x5",
+              "name": "entitlements",
+              "size": 337
+            },
+            {
+              "slot": "0x7",
+              "name": "DER-entitlements",
+              "size": 131
+            },
+            {
+              "slot": "0x10000",
+              "name": "CMS",
+              "size": 9054
+            }
+          ]
+        }
+      ],
+      "verification": {
+        "passed": true,
+        "diagnostic": ""
+      }
+    },
+    {
+      "executable": "Contents/SharedSupport/Codex Computer Use Installer.app/Contents/Resources/CodexComputerUseAuthorizationPlugin.bundle/Contents/MacOS/CodexComputerUseAuthorizationPlugin",
+      "signing_target": "Contents/SharedSupport/Codex Computer Use Installer.app/Contents/Resources/CodexComputerUseAuthorizationPlugin.bundle",
+      "role": "plugin_bundle_executable",
+      "sha256": "45fa40db1778e54be76e43f1e3e37db24bb185ee234f22e6065071a9d5010871",
+      "identity": {
+        "Identifier": "com.openai.sky.CUAService.AuthorizationPlugin",
+        "CDHash": "7dabb54e5f00a812e9e755f790bd869f44b51b59",
+        "TeamIdentifier": "2DC432GLL2"
+      },
+      "entitlements": {},
+      "requirements": "designated => identifier \"com.openai.sky.CUAService.AuthorizationPlugin\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"2DC432GLL2\"",
+      "slices": [
+        {
+          "architecture": "arm64",
+          "slots": [
+            {
+              "slot": "0x0",
+              "name": "code-directory",
+              "size": 665
+            },
+            {
+              "slot": "0x2",
+              "name": "requirements",
+              "size": 208
+            },
+            {
+              "slot": "0x10000",
+              "name": "CMS",
+              "size": 9054
+            }
+          ]
+        }
+      ],
+      "verification": {
+        "passed": true,
+        "diagnostic": ""
+      }
+    },
+    {
+      "executable": "Contents/SharedSupport/SkyComputerUseClient.app/Contents/MacOS/SkyComputerUseClient",
+      "signing_target": "Contents/SharedSupport/SkyComputerUseClient.app",
+      "role": "nested_app_executable",
+      "sha256": "b7ad461bd5ead8c51b1e5a83e38915f6338872778d35dcb6123b74e9df9dcc47",
+      "identity": {
+        "Identifier": "com.openai.sky.CUAService.cli",
+        "CDHash": "9bc41c82bca6af7b45ec7583d9f02cf3574be28a",
+        "TeamIdentifier": "2DC432GLL2"
+      },
+      "entitlements": {},
+      "requirements": "designated => identifier \"com.openai.sky.CUAService.cli\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"2DC432GLL2\"",
+      "slices": [
+        {
+          "architecture": "arm64",
+          "slots": [
+            {
+              "slot": "0x0",
+              "name": "code-directory",
+              "size": 92041
+            },
+            {
+              "slot": "0x2",
+              "name": "requirements",
+              "size": 192
+            },
+            {
+              "slot": "0x5",
+              "name": "entitlements",
+              "size": 587
+            },
+            {
+              "slot": "0x7",
+              "name": "DER-entitlements",
+              "size": 270
+            },
+            {
+              "slot": "0x10000",
+              "name": "CMS",
+              "size": 9055
+            }
+          ]
+        }
+      ],
+      "verification": {
+        "passed": true,
+        "diagnostic": ""
+      }
+    },
+    {
+      "executable": "Contents/SharedSupport/CUALockScreenGuardian.app/Contents/MacOS/CUALockScreenGuardian",
+      "signing_target": "Contents/SharedSupport/CUALockScreenGuardian.app",
+      "role": "nested_app_executable",
+      "sha256": "819252722b50849a4e140914191cbac55590e56bf7e7c32501014b4f89f3a92e",
+      "identity": {
+        "Identifier": "com.openai.sky.CUAService.guardian",
+        "CDHash": "d461112a375a0c3d893058cbfc3d2c957c15dc35",
+        "TeamIdentifier": "2DC432GLL2"
+      },
+      "entitlements": {},
+      "requirements": "designated => identifier \"com.openai.sky.CUAService.guardian\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = \"2DC432GLL2\"",
+      "slices": [
+        {
+          "architecture": "arm64",
+          "slots": [
+            {
+              "slot": "0x0",
+              "name": "code-directory",
+              "size": 135694
+            },
+            {
+              "slot": "0x2",
+              "name": "requirements",
+              "size": 196
+            },
+            {
+              "slot": "0x10000",
+              "name": "CMS",
+              "size": 9054
+            }
+          ]
+        }
+      ],
+      "verification": {
+        "passed": true,
+        "diagnostic": ""
+      }
+    }
+  ],
+  "inside_out_signing_order": [
+    "Contents/SharedSupport/Codex Computer Use Installer.app/Contents/Resources/CodexComputerUseAuthorizationPlugin.bundle",
+    "Contents/SharedSupport/Codex Computer Use Installer.app/Contents/Resources/CodexComputerUseAuthorizationPluginInstallerTool",
+    "Contents/SharedSupport/CUALockScreenGuardian.app",
+    "Contents/SharedSupport/Codex Computer Use Installer.app",
+    "Contents/SharedSupport/SkyComputerUseClient.app",
+    "."
+  ],
+  "requirement_resources": [
+    {
+      "path": "Contents/SharedSupport/CUALockScreenGuardian.app/Contents/Resources/CUALockScreenGuardian_Parent.coderequirement",
+      "content": {
+        "team-identifier": "2DC432GLL2"
+      }
+    },
+    {
+      "path": "Contents/SharedSupport/SkyComputerUseClient.app/Contents/Resources/SkyComputerUseClient_Parent.coderequirement",
+      "content": {
+        "team-identifier": "2DC432GLL2"
+      }
+    }
+  ],
+  "provisioning_profiles": [
+    "Contents/SharedSupport/SkyComputerUseClient.app/Contents/embedded.provisionprofile",
+    "Contents/embedded.provisionprofile"
+  ]
+}

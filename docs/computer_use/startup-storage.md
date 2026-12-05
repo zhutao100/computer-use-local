@@ -33,7 +33,7 @@ The Unix-socket location intentionally differs from the production build. Extern
 
 ## Validation
 
-Validated on December 3, 2026, against installed version `1.0.857-local.2`.
+Revalidated on December 4, 2026, against installed version `1.0.857-local.3`.
 
 1. Reset only `SystemPolicyAppData` for `com.openai.sky.CUAService` before each cold launch.
 2. Open the generated source bundle, registered cache bundle, and standard runtime symlink independently.
@@ -41,6 +41,8 @@ Validated on December 3, 2026, against installed version `1.0.857-local.2`.
 4. Confirm the user TCC database still contains zero App Data approval rows for this app.
 5. Exercise fresh MCP app listing, Finder state/screenshot capture, and TextEdit state plus text input; independently inspect the typed text through Accessibility.
 
-All three cold launches passed without a dialog, reaching socket readiness in `0.147`, `0.151`, and `0.167` seconds respectively. The traced lock-file open completed in `0.000049` seconds. The startup filesystem trace contained no production group-container access, and subsequent TCC logs contained no App Data request for this app.
+All three current cold launches passed without a dialog, reaching socket readiness in `0.619`, `0.119`, and `0.145` seconds respectively. The earlier focused filesystem trace recorded the relocated lock-file open in `0.000049` seconds and no production group-container access. Its original December 3 evidence remains in `evidence/startup-storage.json`; current cold-launch results are in the verification summary.
 
 See `patch-manifest.json` for exact preimages/replacements, `evidence/startup-storage.json` for the focused path evidence, and `evidence/verification-summary.json` for final checks.
+
+The displayed lookup addresses describe this input. The [current builder](patching.md) discovers selector references and their function-local pathname anchors rather than relying on those offsets.

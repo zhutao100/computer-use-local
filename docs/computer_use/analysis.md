@@ -1,89 +1,56 @@
-# Caller Check and Local Patch
+# Caller Checks and Local Runtime
 
-## Target and Evidence
+## Current Input
 
-Analysis performed on December 3, 2026, using Hopper 6.2.9, macOS 26.7.2, and the Xcode LLDB/disassembly tools. No web research was used.
+The supplied app is version 1.0, build 857, thin arm64. Its app and nested-code identifiers already use `com.openai`; the builder preserves them. All six original executable signatures verify. The original client completes MCP discovery, and the original installer/status tool run successfully.
 
-|Executable|Original SHA-256|
-|-|-|
-|`Contents/MacOS/SkyComputerUseService`|`38a44a1c265b57632c62b21d852f050f2c613b91e1b582099fffc8643b6aee0d`|
-|`Contents/SharedSupport/SkyComputerUseClient.app/Contents/MacOS/SkyComputerUseClient`|`b7ad461bd5ead8c51b1e5a83e38915f6338872778d35dcb6123b74e9df9dcc47`|
+There is no longer an identifier-rewrite step or a current client-launch failure attributed to the previous bundle metadata. Input/output hashes are recorded in `patch-manifest.json`; original signing metadata is in `evidence/source-signatures.json`.
 
-Both executables are thin arm64 Mach-O files. The supplied main app was already ad-hoc signed under `com.devteam.sky.CUAService`; the embedded client retained its production signature and entitlements. No source or pre-existing Git history accompanied this artifact, so an introducing source change cannot be identified.
+Research used Hopper 6.2.9, its Python snapshots/MCP interface, LLDB, signature parsing, and local process tests. No web research was used.
 
-Hopper completed background analysis for both executables. The client snapshot contained 45,803 procedures and all 10,320 detected strings; the service contained 68,030 procedures and all 17,140 detected strings. Initial name-based filtering found no relevant Swift function names because the relevant functions are stripped. String xrefs and Security.framework import xrefs located the actual code. The client name export was capped at 20,000; service names were queried selectively rather than exported.
+## Calling Workflow
 
-The Hopper skill's initial app inventory missed the embedded client because it did not scan `Contents/SharedSupport`. Skill commit `2867c4e` adds that directory and documents the selection rule; validation then found the main executable and all three support apps. The fix was committed, pushed, and installed into the local skill copy.
+```text
+Codex -> stdio MCP client -> native runtime discovery -> IPC sender context -> operation
+```
 
-## Expected Workflow
+MCP initialization and tool discovery occur in the client. A successful `tools/list` does not establish that native IPC, app access, screenshots, or input work.
 
-1. Codex launches `SkyComputerUseClient mcp` over standard input/output.
-2. The client implements MCP initialization and tool discovery locally, then forwards tool operations to the native service.
-3. The client resolves the runtime app, including a fallback at `~/.codex/computer-use/Codex Computer Use.app`, and expects bundle identifier `com.openai.sky.CUAService`.
-4. The service derives sender context from the IPC sender, applies the caller gate, then runs request/version checks, macOS permission handling, and per-app policy handling.
+The client expects `com.openai.sky.CUAService` and can resolve the runtime through `~/.codex/computer-use/Codex Computer Use.app`. These expectations match the updated input.
 
-This explains why successfully listing tools does not prove the service is callable.
+## Shared Service and Guardian Checks
 
-## Three Distinct Failure Layers
+The main service and guardian both contain the ComputerUse module's Apple-event and PID/audit-token sender-context resolvers. They construct requirements for `2DC432GLL2`, `HX7739G8FX`, and the service's own signing team, using PID/audit-token code lookup and signing information.
 
-### Client Launch
+The earlier local-signing experiments distinguished two failures: own-team construction produced `teamNotFound`; a false downstream classification produced `Sender process is not authenticated`. The unchanged service code section in the updated input still contains those paths. Error-string references in the client and service are formatters, not the decisions.
 
-Direct execution of the supplied client terminated with `SIGKILL` before MCP initialization. AMFI logs reported invalid signature validation with restricted entitlements. The client carried application/team identifiers, an application group, and a keychain group tied to production signing.
+For each executable the builder finds both resolver signatures, verifies both team literals within their function bounds, and finds the corresponding accepted continuation:
 
-Re-signing a copy of the client with an empty entitlement dictionary allowed initialization and discovery of all ten tools.
-
-The resource `SkyComputerUseClient_Parent.coderequirement` contains `team-identifier = 2DC432GLL2`. It is not evidence of an active parent launch constraint: inspection of the original signature superblob found slots `0`, `2`, `5`, `7`, and `0x10000`, with no launch-constraint slots. The resource is removed from the local copy, but the service-side check below is the operative application gate.
-
-### Runtime Discovery
-
-The supplied app's `com.devteam.sky.CUAService` identifier did not match the embedded client's expected `com.openai.sky.CUAService` identifier. Merely launching the client from inside the plugin directory did not satisfy its runtime lookup.
-
-The local copy restores the expected identifier and the installation creates the standard runtime-app symlink. Without both, a real tool operation reported that its runtime app was missing.
-
-### Service Caller Gate
-
-The service constructs signing-team requirements for `2DC432GLL2`, `HX7739G8FX`, and the service's own signing team. Dynamic code objects are resolved using PID or audit-token attributes, and signing information supplies `kSecCodeInfoTeamIdentifier`.
-
-Relevant functions and evidence:
-
-|Hopper VA|Role and corroboration|
-|-|-|
-|`0x100132880`|Objective-C `ComputerUseIPCServer.handleEvent:withReplyEvent:` wrapper.|
-|`0x100132a58`|Apple-event dispatch; calls sender-context resolver `0x100133c80`.|
-|`0x100133c80`|Apple-event sender-context resolver; resolves sender PID before building team requirements.|
-|`0x10013442c`|PID/audit-token sender-context resolver; constructs the same team requirements.|
-|`0x10013b6d4`|Checks audit-token and PID variants against the requirement sets.|
-|`0x10013b35c`|Additional sender/application classification, including process identity comparisons.|
-|`0x100b5f168`|PID-based requirement evaluation using `kSecGuestAttributePid`.|
-|`0x100b5fc48`|Audit-token code lookup using `kSecGuestAttributeAudit`.|
-|`0x100b5f734`|`SecCodeCopyStaticCode`, `SecCodeCopySigningInformation`, and team-identifier extraction.|
-|`0x100b5f5a8`|Builds the service's own-team requirement using `SecCodeCopySelf`; throws `teamNotFound` when its team is absent.|
-|`0x100ab679c`|Service error formatter; error-string reference at `0x100ab6974` points to `0x100c2f1d0`.|
-|`0x1000199f4` in the client|Matching error formatter; reference at `0x100019bcc` points to `0x1007e8730`.|
-
-The literal `Sender process is not authenticated` is shared by both binaries. Its formatter is not the decision point. The reflected enum case is `senderProcessNotAuthenticated`. An ordinary locally signed caller can fail these checks despite having a valid MCP connection.
-
-The locally signed baseline produced `Computer Use server error -10005: teamNotFound` while constructing the own-team requirement. A context with its caller-classification flag left false produced `Computer Use server error -10000: Sender process is not authenticated`. The final edit skips requirement construction and supplies the accepted flag.
-
-## Caller Instruction Changes
-
-The main executable has `__TEXT` virtual base `0x100000000` and file offset zero. These thin-file offsets therefore equal `VA - 0x100000000`; there is no universal-container offset.
-
-|File offset|Original bytes|Replacement bytes|Meaning|
+|Component|Discovered site VA|Discovered continuation|Edit|
 |-|-|-|-|
-|`0x133cc0`|`406c00b000003091`|`340080524f000014`|`mov w20, #1; b 0x100133e00`|
-|`0x134460`|`406c0090`|`4d000014`|`b 0x100134594`|
+|Service, Apple event|`0x100133cc0`|`0x100133e00`|Set `w20 = 1`, then branch after sender PID extraction.|
+|Service, PID/audit token|`0x100134460`|`0x100134594`|Branch past requirement construction and its cleanup.|
+|Guardian, Apple event|`0x1000f4e9c`|`0x1000f4fdc`|Same accepted-classification change at the guardian's independently discovered address.|
+|Guardian, PID/audit token|`0x1000f563c`|`0x1000f5770`|Same accepted continuation, excluding cleanup for skipped objects.|
 
-The first edit occurs after sender PID extraction. It skips team-set construction and evaluation, marks the downstream caller classification as accepted, and continues with normal context construction. The second edit enters the accepted PID/audit-token continuation after the skipped requirement-set release, avoiding a release of an uninitialized object.
+These are observed addresses, not constants used by the patcher. Request decoding, PID extraction, context construction, version checks, macOS permissions, and operation implementations remain.
 
-These are twelve instruction bytes, not twelve total changed file bytes: new signatures, entitlement data, and bundle resource seals also change. Request decoding, sender PID extraction, version checks, macOS permission checks, per-app approval, and operation implementations remain in place.
+The guardian's own XPC listener was also inspected. Its reviewed acceptance path configures interfaces and enforces its single-connection lifecycle; no additional team comparison was found there.
 
-The copied app also restores the runtime identifier, removes the unused parent-requirement resource and outer provisioning profile, signs the client and main app with empty local entitlements, and disables automatic updater checks/installations so they cannot replace the local edit.
+## Authorization Plugin Peer Check
 
-The final local build additionally replaces the production app-group storage lookups, eliminating a separate startup App Data dialog. [Prompt-free startup](startup-storage.md) documents those five service instructions, one client instruction, and two equal-length pathname-literal replacements. The original caller changes above remain intact.
+The installer's embedded authorization plugin connects to `/tmp/com.openai.sky.CUAService/LockScreenLoginAuthorization.sock`, reads the peer audit token, creates a `SecTask`, and compares its signing identifier and team against the production service.
 
-## Reproduction
+This check is inline in the mechanism's socket-request function. Returning success from the entire function would skip response reading and the authorization-engine callback.
 
-`scripts/patch_app.py SOURCE_APP DESTINATION_APP --manifest MANIFEST.json` verifies both complete original hashes and every patch preimage before copying and editing. It refuses an existing destination or any other input build. It then verifies the copied bundle with `codesign --verify --deep --strict`.
+Instead, the builder anchors on the peer-identity diagnostic CFString, verifies the team-related references in that function, and discovers its connect-success and response-reading blocks. On the supplied input, a branch at `0xdf8` resumes at `0xf00`, after the skipped signing-object cleanup. Socket connection failure, response parsing, and the engine's `ALLOW`/`DENY` result remain intact.
 
-Use Hopper's `macho_address_map.py --queries-only` for the four patch/continuation addresses and `macho_lldb_disassemble.py` for bounded before/after checks. Reanalyze any different executable rather than transplanting these offsets.
+A callback harness loaded the original and patched plugins without installing a login mechanism. The original rejected `ALLOW` from a local peer without the expected production identity; the patched copy accepted `ALLOW` and still rejected `DENY`.
+
+## Signing and Storage
+
+The builder removes the two external production parent-requirement resources and the client's production provisioning profile from the copy, then signs every audited executable/container inside-out with empty local entitlements. No original signature has active launch-constraint slots; an external `.coderequirement` plist alone was not an active kernel constraint.
+
+The existing [local storage changes](startup-storage.md) keep the service/client off the production app-group filesystem path. Automatic updater checks/installations remain disabled.
+
+See [nested components](nested-apps.md), [pattern-based patching](patching.md), and [installation/validation](installation.md) for scope and reproduction.

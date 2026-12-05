@@ -1,9 +1,11 @@
 # Computer Use Local Build
 
-- Treat the supplied `.app` as a read-only input. `scripts/patch_app.py` copies it, validates both executable hashes, and supports only arm64 build 857.
+- Treat the supplied `.app` as a read-only input. The patcher requires the consolidated namespace and complete six-executable inventory, then validates unique arm64 instruction patterns and function-local semantic anchors before copying.
 - Research and installation instructions live in `docs/computer_use/`; install copies the documents into `${CODEX_HOME:-$HOME/.codex}/docs/computer_use/`.
 - `scripts/install-local.sh` builds and registers the local plugin. It preserves an earlier generated source bundle before replacing it.
 - After code changes, run Python syntax checks, `bash -n scripts/install-local.sh`, signature verification, and `scripts/probe_mcp.py --quiet` against the installed client.
 - A passing `tools/list` is insufficient: exercise `list_apps`, `get_app_state`, and an input action. Elicitation and macOS permission grants are separate from the removed caller check.
-- Keep both binaries off the production group container. Verify cold startup after resetting only this app's `SystemPolicyAppData` approval; do not replace the storage fix with an Allow click or a broader grant.
-- Keep the offset evidence, binary hashes, and installation behavior synchronized with the scripts. Never apply these offsets to another build.
+- Keep service/client storage off the production group container. Verify cold startup after resetting only this app's `SystemPolicyAppData` approval; do not replace the storage fix with an Allow click or a broader grant.
+- Sign every audited nested target inside-out, including the installer tool and authorization plugin. Preserve the socket response decision when removing its inline peer-signing check.
+- Keep evidence and generated hashes synchronized with the scripts. Zero or ambiguous pattern matches require analysis, never an offset fallback.
+- Generic Mach-O and MCP helpers are vendored from `hopper-disassembler-analysis/scripts/`; keep those copies identical when updating the skill.

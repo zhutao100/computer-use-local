@@ -1,59 +1,106 @@
 {
   "build": "857",
+  "version": "1.0",
   "architecture": "arm64",
+  "patch_family": "computer-use-arm64-v3",
+  "mode": "built",
+  "bundle_identifier": "com.openai.sky.CUAService",
   "patches": [
     {
       "file": "Contents/MacOS/SkyComputerUseService",
+      "address": "0x100133cc0",
       "offset": "0x133cc0",
+      "slice_offset": "0x133cc0",
       "before": "406c00b000003091",
       "after": "340080524f000014",
-      "purpose": "accept Apple-event sender"
+      "purpose": "accept Apple-event sender after PID extraction"
     },
     {
       "file": "Contents/MacOS/SkyComputerUseService",
+      "address": "0x100134460",
       "offset": "0x134460",
+      "slice_offset": "0x134460",
       "before": "406c0090",
       "after": "4d000014",
-      "purpose": "accept PID/audit-token sender"
+      "purpose": "accept PID/audit-token sender after skipped object release"
     },
     {
       "file": "Contents/MacOS/SkyComputerUseService",
+      "address": "0x100015404",
       "offset": "0x15404",
+      "slice_offset": "0x15404",
       "before": "a87400f0019946f9",
       "after": "c8740090011144f9",
-      "purpose": "socket root: temporaryDirectory"
+      "purpose": "local storage root: temporaryDirectory"
     },
     {
       "file": "Contents/MacOS/SkyComputerUseService",
+      "address": "0x1000154c0",
       "offset": "0x154c0",
+      "slice_offset": "0x154c0",
       "before": "20098a526008a072",
       "after": "60a88a522008a072",
       "purpose": "socket subdirectory: CUA"
     },
     {
       "file": "Contents/MacOS/SkyComputerUseService",
-      "offset": "0x198e0",
-      "before": "019946f9",
-      "after": "01c946f9",
-      "purpose": "analytics root: homeDirectoryForCurrentUser"
+      "address": "0x1000198dc",
+      "offset": "0x198dc",
+      "slice_offset": "0x198dc",
+      "before": "887400f0019946f9",
+      "after": "887400f001c946f9",
+      "purpose": "local storage root: homeDirectoryForCurrentUser"
     },
     {
       "file": "Contents/MacOS/SkyComputerUseService",
+      "address": "0x100c07540",
       "offset": "0xc07540",
+      "slice_offset": "0xc07540",
       "before": "4c6962726172792f4170706c69636174696f6e20537570706f72742f536f667477617265",
       "after": "4c6962726172792f4170706c69636174696f6e20537570706f72742f436f646578435541",
       "purpose": "local analytics directory"
     },
     {
-      "file": "Contents/SharedSupport/SkyComputerUseClient.app/Contents/MacOS/SkyComputerUseClient",
-      "offset": "0x23bc",
-      "before": "013944f9",
-      "after": "017d44f9",
-      "purpose": "analytics root: homeDirectoryForCurrentUser"
+      "file": "Contents/SharedSupport/CUALockScreenGuardian.app/Contents/MacOS/CUALockScreenGuardian",
+      "address": "0x1000f4e9c",
+      "offset": "0xf4e9c",
+      "slice_offset": "0xf4e9c",
+      "before": "606b009000002491",
+      "after": "340080524f000014",
+      "purpose": "accept Apple-event sender after PID extraction"
+    },
+    {
+      "file": "Contents/SharedSupport/CUALockScreenGuardian.app/Contents/MacOS/CUALockScreenGuardian",
+      "address": "0x1000f563c",
+      "offset": "0xf563c",
+      "slice_offset": "0xf563c",
+      "before": "406b00f0",
+      "after": "4d000014",
+      "purpose": "accept PID/audit-token sender after skipped object release"
+    },
+    {
+      "file": "Contents/SharedSupport/Codex Computer Use Installer.app/Contents/Resources/CodexComputerUseAuthorizationPlugin.bundle/Contents/MacOS/CodexComputerUseAuthorizationPlugin",
+      "address": "0xdf8",
+      "offset": "0xdf8",
+      "slice_offset": "0xdf8",
+      "before": "00e4006f",
+      "after": "42000014",
+      "purpose": "skip obsolete socket-peer signing check; retain connect, response, and engine result"
     },
     {
       "file": "Contents/SharedSupport/SkyComputerUseClient.app/Contents/MacOS/SkyComputerUseClient",
+      "address": "0x1000023b8",
+      "offset": "0x23b8",
+      "slice_offset": "0x23b8",
+      "before": "c84c00f0013944f9",
+      "after": "c84c00f0017d44f9",
+      "purpose": "local storage root: homeDirectoryForCurrentUser"
+    },
+    {
+      "file": "Contents/SharedSupport/SkyComputerUseClient.app/Contents/MacOS/SkyComputerUseClient",
+      "address": "0x1007e7610",
       "offset": "0x7e7610",
+      "slice_offset": "0x7e7610",
       "before": "4c6962726172792f4170706c69636174696f6e20537570706f72742f536f667477617265",
       "after": "4c6962726172792f4170706c69636174696f6e20537570706f72742f436f646578435541",
       "purpose": "local analytics directory"
@@ -61,16 +108,57 @@
   ],
   "binaries": {
     "Contents/MacOS/SkyComputerUseService": {
-      "source_sha256": "38a44a1c265b57632c62b21d852f050f2c613b91e1b582099fffc8643b6aee0d",
-      "installed_sha256": "a809481f30ebca8e67835e3cda6e7a9acad9eb28d9a54a42e2c2eaac8984508c"
+      "source_sha256": "9fb6b35012117308f65cac897f42a699df5cc5ae97b8320e2e6c3bb7c2baa515",
+      "installed_sha256": "983b08092f98d4b0c7134d13d5a4f56b3a8bc9e12b18a7fac28248272ca6e5cb"
+    },
+    "Contents/SharedSupport/CUALockScreenGuardian.app/Contents/MacOS/CUALockScreenGuardian": {
+      "source_sha256": "819252722b50849a4e140914191cbac55590e56bf7e7c32501014b4f89f3a92e",
+      "installed_sha256": "9d948c2c61e804cee0ed3f71d03b39ac171508ac91f3bacd9f35a88a4ab4a954"
+    },
+    "Contents/SharedSupport/Codex Computer Use Installer.app/Contents/MacOS/Codex Computer Use Installer": {
+      "source_sha256": "95323eb4cfb77f58130ba0fffa28f3645b8b4de1b8aac2fec5ab14a642a93162",
+      "installed_sha256": "e95fd5cd3a968383497d6bb7d3f74624c6053f704357976c35acb14a29542a01"
+    },
+    "Contents/SharedSupport/Codex Computer Use Installer.app/Contents/Resources/CodexComputerUseAuthorizationPlugin.bundle/Contents/MacOS/CodexComputerUseAuthorizationPlugin": {
+      "source_sha256": "45fa40db1778e54be76e43f1e3e37db24bb185ee234f22e6065071a9d5010871",
+      "installed_sha256": "b75910ae14a7c7378b35e63a85c68dbf8a7febb8d25cbe43abfe5f5f5d38893c"
+    },
+    "Contents/SharedSupport/Codex Computer Use Installer.app/Contents/Resources/CodexComputerUseAuthorizationPluginInstallerTool": {
+      "source_sha256": "5b1fc1dea5dc47674835d4a1d3abc7aef1abf28f2f20132f069e22be85481b40",
+      "installed_sha256": "d4a702a7ac29563c82fdffef8e3e6386374d25ab2dc6d07ca065e5fceacee82d"
     },
     "Contents/SharedSupport/SkyComputerUseClient.app/Contents/MacOS/SkyComputerUseClient": {
       "source_sha256": "b7ad461bd5ead8c51b1e5a83e38915f6338872778d35dcb6123b74e9df9dcc47",
-      "installed_sha256": "840c210fc36600629fbbbf0267221952a9950b7c338d4105758b76ca14a9a56b"
+      "installed_sha256": "49f515cc7b96bac1605c40b973aad2f01b58d6902e715c40708654a0cf8f8c1e"
     }
   },
-  "bundle_identifier": "com.openai.sky.CUAService",
-  "signing": "ad-hoc, empty local entitlements",
+  "signing_order": [
+    "Contents/SharedSupport/Codex Computer Use Installer.app/Contents/Resources/CodexComputerUseAuthorizationPlugin.bundle",
+    "Contents/SharedSupport/Codex Computer Use Installer.app/Contents/Resources/CodexComputerUseAuthorizationPluginInstallerTool",
+    "Contents/SharedSupport/CUALockScreenGuardian.app",
+    "Contents/SharedSupport/Codex Computer Use Installer.app",
+    "Contents/SharedSupport/SkyComputerUseClient.app",
+    "."
+  ],
+  "signing": "ad-hoc, empty local entitlements, entire nested-code tree",
+  "removed_requirement_resources": [
+    {
+      "path": "Contents/SharedSupport/CUALockScreenGuardian.app/Contents/Resources/CUALockScreenGuardian_Parent.coderequirement",
+      "content": {
+        "team-identifier": "2DC432GLL2"
+      }
+    },
+    {
+      "path": "Contents/SharedSupport/SkyComputerUseClient.app/Contents/Resources/SkyComputerUseClient_Parent.coderequirement",
+      "content": {
+        "team-identifier": "2DC432GLL2"
+      }
+    }
+  ],
+  "removed_provisioning_profiles": [
+    "Contents/SharedSupport/SkyComputerUseClient.app/Contents/embedded.provisionprofile",
+    "Contents/embedded.provisionprofile"
+  ],
   "automatic_updates": false,
   "storage": {
     "socket": "$TMPDIR/CUA/computeruse.sock",

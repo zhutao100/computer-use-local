@@ -1,97 +1,143 @@
 {
-  "verified_on": "2026-12-03",
-  "build": "857",
+  "verified_on": "2026-12-04",
+  "version": "1.0.857-local.3",
   "architecture": "arm64",
+  "identifiers_preserved": true,
   "source_hashes_unchanged": true,
-  "service_instruction_scope": "eight intended instructions only",
-  "empty_local_entitlements": true,
-  "signature_verification": "passed",
-  "unsupported_input_and_existing_destination": "rejected",
-  "final_code_directory_hash": "228575af274437c8c0f19e30ece1b0a19057320a",
-  "reinstall_preserved_final_hash": true,
-  "post_reinstall_list_apps": {
-    "passed": true,
-    "elapsed_seconds": 1.265
-  },
-  "operations": [
+  "final_code_directory_hash": "efe714d26204a9d6c2ff4297c34b6af0536bfe3b",
+  "static_verification": [
     {
-      "elapsed_seconds": 1.387,
-      "passed": true,
-      "calls": [
-        "list_apps"
-      ],
-      "responses": [
-        {
-          "id": 3,
-          "content": [
-            {
-              "type": "text",
-              "characters": 539
-            }
-          ]
-        }
-      ]
+      "executable": "Contents/MacOS/SkyComputerUseService",
+      "source_unchanged": true,
+      "exact_text_scope": true,
+      "changed_instructions": 8
     },
     {
-      "elapsed_seconds": 1.224,
-      "passed": true,
-      "calls": [
-        "get_app_state"
-      ],
-      "responses": [
-        {
-          "id": 3,
-          "content": [
-            {
-              "type": "text",
-              "characters": 5129
-            },
-            {
-              "type": "image",
-              "characters": 103360
-            }
-          ]
-        }
-      ]
+      "executable": "Contents/SharedSupport/CUALockScreenGuardian.app/Contents/MacOS/CUALockScreenGuardian",
+      "source_unchanged": true,
+      "exact_text_scope": true,
+      "changed_instructions": 3
     },
     {
-      "elapsed_seconds": 2.511,
-      "passed": true,
-      "calls": [
-        "get_app_state",
-        "type_text"
-      ],
-      "responses": [
-        {
-          "id": 3,
-          "content": [
-            {
-              "type": "text",
-              "characters": 994
-            },
-            {
-              "type": "image",
-              "characters": 21212
-            }
-          ]
-        },
-        {
-          "id": 4,
-          "content": [
-            {
-              "type": "text",
-              "characters": 1051
-            },
-            {
-              "type": "image",
-              "characters": 26704
-            }
-          ]
-        }
-      ]
+      "executable": "Contents/SharedSupport/Codex Computer Use Installer.app/Contents/MacOS/Codex Computer Use Installer",
+      "source_unchanged": true,
+      "exact_text_scope": true,
+      "changed_instructions": 0
+    },
+    {
+      "executable": "Contents/SharedSupport/Codex Computer Use Installer.app/Contents/Resources/CodexComputerUseAuthorizationPlugin.bundle/Contents/MacOS/CodexComputerUseAuthorizationPlugin",
+      "source_unchanged": true,
+      "exact_text_scope": true,
+      "changed_instructions": 1
+    },
+    {
+      "executable": "Contents/SharedSupport/Codex Computer Use Installer.app/Contents/Resources/CodexComputerUseAuthorizationPluginInstallerTool",
+      "source_unchanged": true,
+      "exact_text_scope": true,
+      "changed_instructions": 0
+    },
+    {
+      "executable": "Contents/SharedSupport/SkyComputerUseClient.app/Contents/MacOS/SkyComputerUseClient",
+      "source_unchanged": true,
+      "exact_text_scope": true,
+      "changed_instructions": 1
     }
   ],
-  "input_independently_verified": true,
+  "negative_checks": {
+    "missing": "rejected",
+    "ambiguous": "rejected",
+    "wrong_team": "rejected",
+    "overlap": "rejected",
+    "unaligned_and_out_of_range_branches": "rejected",
+    "existing_destination": "rejected",
+    "already_patched": "rejected",
+    "bad_signature_cli": "nonzero exit with saved diagnostic report"
+  },
+  "pattern_cli_output_cap_verified": true,
+  "native_launches": [
+    {
+      "binary": "source",
+      "component": "installer",
+      "exit_code": 0,
+      "stdout": "OK: not-installed",
+      "stderr": ""
+    },
+    {
+      "binary": "source",
+      "component": "installer-tool",
+      "exit_code": 0,
+      "stdout": "OK: not-installed",
+      "stderr": ""
+    },
+    {
+      "binary": "source",
+      "component": "guardian",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "binary": "patched",
+      "component": "installer",
+      "exit_code": 0,
+      "stdout": "OK: not-installed",
+      "stderr": ""
+    },
+    {
+      "binary": "patched",
+      "component": "installer-tool",
+      "exit_code": 0,
+      "stdout": "OK: not-installed",
+      "stderr": ""
+    },
+    {
+      "binary": "patched",
+      "component": "guardian",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "authorization_protocol": [
+    {
+      "binary": "source",
+      "reply": "ALLOW",
+      "status": 0,
+      "result": 1
+    },
+    {
+      "binary": "patched",
+      "reply": "ALLOW",
+      "status": 0,
+      "result": 0
+    },
+    {
+      "binary": "patched",
+      "reply": "DENY",
+      "status": 0,
+      "result": 1
+    }
+  ],
+  "cold_launches": [
+    {
+      "app": "~/.codex/plugins/local/computer-use/Codex Computer Use.app",
+      "socket_ready_seconds": 0.619,
+      "app_data_rows": 0,
+      "app_data_dialog": false
+    },
+    {
+      "app": "~/.codex/plugins/cache/computer-use-local/computer-use/local/Codex Computer Use.app",
+      "socket_ready_seconds": 0.119,
+      "app_data_rows": 0,
+      "app_data_dialog": false
+    },
+    {
+      "app": "~/.codex/computer-use/Codex Computer Use.app",
+      "socket_ready_seconds": 0.145,
+      "app_data_rows": 0,
+      "app_data_dialog": false
+    }
+  ],
   "fresh_codex_registry": [
     {
       "name": "computer-use",
@@ -110,58 +156,128 @@
       "auth_status": "unsupported"
     }
   ],
-  "client_instruction_scope": "one intended instruction only",
-  "version": "1.0.857-local.2",
-  "cold_launches": [
+  "input_and_keyboard_independently_verified": true,
+  "skill_commit": "c386222",
+  "skill_push_and_refresh": "passed",
+  "operations": [
     {
-      "app": "~/.codex/plugins/local/computer-use/Codex Computer Use.app",
-      "socket_ready_seconds": 0.147,
-      "app_data_dialog": false,
-      "app_data_approval_rows": 0
+      "calls": [
+        "list_apps"
+      ],
+      "passed": true,
+      "elapsed_seconds": 1.02,
+      "responses": [
+        {
+          "id": 3,
+          "content": [
+            {
+              "type": "text",
+              "characters": 701
+            }
+          ]
+        }
+      ]
     },
     {
-      "app": "~/.codex/plugins/cache/computer-use-local/computer-use/local/Codex Computer Use.app",
-      "socket_ready_seconds": 0.151,
-      "app_data_dialog": false,
-      "app_data_approval_rows": 0
+      "calls": [
+        "get_app_state"
+      ],
+      "passed": true,
+      "elapsed_seconds": 1.221,
+      "responses": [
+        {
+          "id": 3,
+          "content": [
+            {
+              "type": "text",
+              "characters": 4854
+            },
+            {
+              "type": "image",
+              "characters": 137896
+            }
+          ]
+        }
+      ]
     },
     {
-      "app": "~/.codex/computer-use/Codex Computer Use.app",
-      "socket_ready_seconds": 0.167,
-      "app_data_dialog": false,
-      "app_data_approval_rows": 0
+      "calls": [
+        "get_app_state",
+        "type_text"
+      ],
+      "passed": true,
+      "elapsed_seconds": 1.805,
+      "responses": [
+        {
+          "id": 3,
+          "content": [
+            {
+              "type": "text",
+              "characters": 977
+            },
+            {
+              "type": "image",
+              "characters": 20724
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "content": [
+            {
+              "type": "text",
+              "characters": 1022
+            },
+            {
+              "type": "image",
+              "characters": 25508
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "calls": [
+        "get_app_state",
+        "press_key"
+      ],
+      "passed": true,
+      "elapsed_seconds": 1.911,
+      "responses": [
+        {
+          "id": 3,
+          "content": [
+            {
+              "type": "text",
+              "characters": 1134
+            },
+            {
+              "type": "image",
+              "characters": 25508
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "content": [
+            {
+              "type": "text",
+              "characters": 999
+            },
+            {
+              "type": "image",
+              "characters": 24980
+            }
+          ]
+        }
+      ]
     }
   ],
-  "ipc_modes": {
-    "CUA": "0o700",
-    "computeruse.sock": "0o600",
-    "computeruse.sock.lock": "0o600"
+  "full_locked_screen_cycle_tested": false,
+  "reinstall_preserved_signature_and_manifest": true,
+  "post_reinstall_list_apps": {
+    "passed": true,
+    "elapsed_seconds": 0.959
   },
-  "static_verification": {
-    "Contents/MacOS/SkyComputerUseService": {
-      "source_unchanged": true,
-      "text_matches_patch_exactly": true,
-      "changed_instructions": [
-        "0x100015404",
-        "0x100015408",
-        "0x1000154c0",
-        "0x1000154c4",
-        "0x1000198e0",
-        "0x100133cc0",
-        "0x100133cc4",
-        "0x100134460"
-      ],
-      "installed_sha256": "a809481f30ebca8e67835e3cda6e7a9acad9eb28d9a54a42e2c2eaac8984508c"
-    },
-    "Contents/SharedSupport/SkyComputerUseClient.app/Contents/MacOS/SkyComputerUseClient": {
-      "source_unchanged": true,
-      "text_matches_patch_exactly": true,
-      "changed_instructions": [
-        "0x1000023bc"
-      ],
-      "installed_sha256": "840c210fc36600629fbbbf0267221952a9950b7c338d4105758b76ca14a9a56b"
-    },
-    "unsupported_input_and_existing_destination": "rejected"
-  },
-  "app_data_approval_required": false
+  "runtime_reports_exact_mirror": true
 }
