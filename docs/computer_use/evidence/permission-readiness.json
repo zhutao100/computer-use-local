@@ -1,0 +1,64 @@
+{
+  "verified_on": "2026-12-06",
+  "macos": "26.7.2",
+  "architecture": "arm64",
+  "plugin_version": "1.0.857-local.4",
+  "code_directory_hash": "efe714d26204a9d6c2ff4297c34b6af0536bfe3b",
+  "fresh_install": {
+    "ready": true,
+    "elapsed_seconds": 127.472,
+    "includes_operator_wait": true,
+    "reset_services": [
+      "Accessibility",
+      "ScreenCapture",
+      "SystemPolicyAppData"
+    ],
+    "initial_permissions": {
+      "accessibility": false,
+      "screen_capture": false,
+      "post_event": false
+    },
+    "simulated_operator_actions": [
+      "Enable the initial Accessibility switch",
+      "Complete the native administrator authorization sheet"
+    ],
+    "final_permissions": {
+      "accessibility": true,
+      "screen_capture": true,
+      "post_event": true
+    },
+    "runtime_checks": {
+      "list_apps": true,
+      "screenshot": true,
+      "type_text": true,
+      "press_key": true
+    }
+  },
+  "repeat_setup": {
+    "ready": true,
+    "elapsed_seconds": 5.622,
+    "approval_ui": false,
+    "all_runtime_checks_passed": true
+  },
+  "verification": {
+    "unit_tests_passed": 8,
+    "python_syntax": true,
+    "bash_syntax": true,
+    "native_build": "clang -fobjc-arc -Werror",
+    "source_executables_unchanged": 6,
+    "installed_signatures_verified": 6,
+    "app_data_approval_rows": 0,
+    "app_data_dialog": false,
+    "app_hash_unchanged_during_setup": true,
+    "direct_tcc_database_writes": false,
+    "setup_stores_credentials": false,
+    "vendored_helpers_unchanged": true
+  },
+  "scope": {
+    "settings_labels": "English",
+    "keyboard_shortcuts": "Standard U.S. key codes",
+    "locked_screen_login_mechanism_installed": false,
+    "locked_screen_cycle_tested": false
+  },
+  "shared_skill_revision": "5e9b0c8"
+}

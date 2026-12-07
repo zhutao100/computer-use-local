@@ -6,10 +6,11 @@ This local builder removes obsolete process-signing checks and production app-gr
 - [Nested code and signing review](docs/computer_use/nested-apps.md)
 - [Pattern matching and supported layouts](docs/computer_use/patching.md)
 - [Prompt-free startup and storage paths](docs/computer_use/startup-storage.md)
+- [Install-time permission readiness](docs/computer_use/permissions.md)
 - [Installation and verification](docs/computer_use/installation.md)
 
 ```sh
 ./scripts/install-local.sh
 ```
 
-The installer requires the original `Codex Computer Use.app` beside this README. App bundles are not committed. Start a new Codex session after installation to load the plugin's tools.
+The installer requires the original `Codex Computer Use.app` beside this README, Python 3, and Xcode Command Line Tools. App bundles are not committed. It opens macOS permission setup before verifying screenshots and input. Enable the initial Accessibility switch and enter administrator credentials only in native macOS dialogs; the remaining setup is automated. Start a new Codex session after installation to load the plugin's tools.

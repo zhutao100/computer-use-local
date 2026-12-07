@@ -7,6 +7,10 @@ description: Control local Mac apps through Computer Use. Use for tasks that req
 
 Computer Use lets Codex interact with local Mac apps by reading the screen and performing UI actions. Prefer a dedicated plugin or skill when it can complete the task; use Computer Use for app interactions that are not exposed through a more specific interface. Because Computer Use operates directly in the user's local environment and can affect apps, files, accounts, or third-party services, follow the confirmation policy below before taking risky actions.
 
+## Local Installation Readiness
+
+The local installer runs the bundled `scripts/prepare_permissions.py` before runtime use. It requests permissions for the final signed app, leaves the first Accessibility approval and native administrator dialogs to the user, then verifies real MCP screenshots and input. Resume that script if setup was skipped or consent was interrupted; `--check` only checks current grants. A passing tool listing alone does not establish readiness.
+
 
 # Computer Use Confirmations Policy
 

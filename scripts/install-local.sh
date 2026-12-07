@@ -1,6 +1,19 @@
 #!/bin/bash
 set -euo pipefail
 
+prepare_permissions=true
+case "${1:-}" in
+    --skip-permissions) prepare_permissions=false; shift ;;
+    --help|-h)
+        printf 'Usage: %s [--skip-permissions]\nInstall and prepare macOS permissions; --skip-permissions installs without readiness setup.\n' "$0"
+        exit 0
+        ;;
+esac
+if [[ $# -ne 0 ]]; then
+    printf 'Unknown argument: %s\n' "$1" >&2
+    exit 2
+fi
+
 plugin_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 runtime_home="${CODEX_HOME:-$HOME/.codex}"
 local_root="$runtime_home/plugins/local"
@@ -32,7 +45,7 @@ import sys
 path = Path(sys.argv[1])
 manifest = json.loads(path.read_text())
 app = json.loads(Path(sys.argv[2]).read_text())
-manifest["version"] = f"{app['version']}.{app['build']}-local.3"
+manifest["version"] = f"{app['version']}.{app['build']}-local.4"
 path.write_text(json.dumps(manifest, indent=2) + "\n")
 PY
 if [[ -e "$source_bundle" || -d "$runtime_docs" ]]; then
@@ -56,4 +69,15 @@ mkdir -p "$runtime_docs"
 /usr/bin/rsync -a --delete --exclude=patch-manifest.json \
     "$plugin_root/docs/computer_use/" "$runtime_docs/"
 cp "$staging/patch-manifest.json" "$runtime_docs/patch-manifest.json"
+readiness="$runtime_home/computer-use/readiness.json"
+rm -f "$readiness"
+if "$prepare_permissions"; then
+    if ! python3 "$installed/scripts/prepare_permissions.py" \
+        --app "$installed/Codex Computer Use.app" --output "$readiness"; then
+        printf 'Plugin installed, but not ready. Resume with: python3 "%s/scripts/prepare_permissions.py"\n' "$installed" >&2
+        exit 1
+    fi
+else
+    printf 'Permission setup skipped; plugin readiness has not been verified.\n'
+fi
 printf 'Installed computer-use@computer-use-local; start a new Codex session to register its tools.\n'

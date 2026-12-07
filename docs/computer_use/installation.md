@@ -2,7 +2,7 @@
 
 ## Installed Runtime
 
-- Plugin: `computer-use@computer-use-local`, version `1.0.857-local.3`.
+- Plugin: `computer-use@computer-use-local`; the local version follows the input version/build.
 - Generated source: `${CODEX_HOME:-$HOME/.codex}/plugins/local/computer-use`.
 - Registered cache: `${CODEX_HOME:-$HOME/.codex}/plugins/cache/computer-use-local/computer-use/local`.
 - Runtime symlink: `~/.codex/computer-use/Codex Computer Use.app`.
@@ -20,7 +20,9 @@ python3 scripts/patch_app.py "Codex Computer Use.app" --dry-run --manifest /tmp/
 codex plugin list
 ```
 
-The installer builds a staged copy, preserves the earlier generated source and reports, registers/enables the plugin, updates the symlink, verifies signatures, and synchronizes the reports into the runtime home. Prior reports are retained with the source backup before stale generated files are removed. The newly generated manifest is installed last, rather than overwritten by checked-in evidence. The local version incorporates the input version/build rather than fixing build 857 in the script.
+The installer builds a staged copy, preserves the earlier generated source and reports, registers/enables the plugin, updates the symlink, verifies signatures, and synchronizes the reports into the runtime home. It then runs [permission preparation](permissions.md) against the final installed copy and verifies real MCP screenshots and input. Complete the initial Accessibility approval and any native macOS administrator sheets. Cancellation or a failed readiness check returns nonzero even though the plugin files have been installed.
+
+Prior reports are retained with the source backup before stale generated files are removed. The newly generated manifest is installed last, rather than overwritten by checked-in evidence. The local version incorporates the input version/build rather than fixing build 857 in the script. `--skip-permissions` supports unattended installation but does not establish readiness.
 
 Start a new Codex session after replacement. An existing client can remain mapped from a deleted previous cache directory and return a timeout or Apple-event error `-1743`; a fresh process is required to load the replacement.
 
@@ -59,6 +61,10 @@ Results are summarized in `evidence/verification-summary.json`. Tool discovery c
 ## Permissions and Scope
 
 Accessibility and Screen Recording are independent of the removed caller checks. Their ad-hoc grants may bind to a code-directory hash; refresh the exact installed copy after a code/signature change. The final grants above were completed through macOS permission handling, not TCC database writes.
+
+The automatic [readiness workflow](permissions.md) also checks event posting, restarts permission probes to avoid cached results, and records the tested code-directory hash. Its installer report lives at `${CODEX_HOME:-$HOME/.codex}/computer-use/readiness.json`. The earlier verification table remains the binary patch/signing baseline, not evidence that a fresh host already has permission grants.
+
+Fresh-consent and repeat-run results for the current setup workflow are recorded in [readiness evidence](evidence/permission-readiness.json).
 
 The [storage fix](startup-storage.md) does not require App Data consent or Full Disk Access. Per-app MCP approval remains part of the normal workflow.
 
