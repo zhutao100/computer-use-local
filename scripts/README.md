@@ -7,6 +7,7 @@
 - `permission_runtime.m`: temporary in-service AppKit permission workflow, including exact-app System Settings navigation and native password-sheet handoff.
 - `permission_fixture.m`: disposable native text target for independently verifying MCP text and keyboard delivery.
 - `probe_mcp.py`: preserves the Computer Use probe CLI while supplying the client's `mcp` argument.
-- `inspect_macho_targets.py`, `macho_address_map.py`, `macho_patterns.py`, `macho_signature_audit.py`, `mcp_stdio_probe.py`: vendored unchanged from the Hopper skill's `scripts/` directory at commit `09bd0cb`. Their shared functionality belongs in the skill; keep the project copies synchronized.
+- `inspect_macho_targets.py`, `macho_address_map.py`, `macho_patterns.py`, `macho_signature_audit.py`: vendored unchanged from the Hopper skill's `scripts/` directory at commit `09bd0cb`.
+- `mcp_stdio_probe.py`: shared one-session MCP workflow transport with graceful EOF shutdown, vendored byte-for-byte from Hopper skill commit `d1abbf1`. Shared functionality belongs in that skill; keep the project copy synchronized.
 
 The builder accepts both reviewed thin-arm64 caller families without a fixed build hash or file offset. Symbol-backed anchors read both symbol tables and dyld exports. It is not an arbitrary-binary or cross-architecture patcher. Run `patch_app.py SOURCE --dry-run` to inspect the discovered plan without copying or signing.

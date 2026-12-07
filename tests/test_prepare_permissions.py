@@ -140,13 +140,95 @@ class PermissionPreparationTests(unittest.TestCase):
         self.assertEqual(setup.redact({"path": str(Path.home() / "secret")}), {"path": "~/secret"})
 
     def test_runtime_failure_retains_the_service_error(self):
-        transcript = {"passed": False, "records": [{"message": {"result": {
-            "isError": True, "content": [{"type": "text", "text": "client/server version mismatch"}]
-        }}}]}
+        transcript = {"passed": False, "records": [
+            {"direction": "in", "message": {
+                "id": 3, "method": "tools/call", "params": {"name": "get_app_state"}}},
+            {"direction": "stdout", "message": {"id": 3, "result": {
+                "isError": True, "content": [
+                    {"type": "text", "text": "client/server version mismatch"}]
+            }}}
+        ]}
         with patch.object(setup.subprocess, "run", return_value=Mock(returncode=1)), \
              patch.object(setup, "read_json", return_value=transcript), \
-             self.assertRaisesRegex(RuntimeError, "client/server version mismatch"):
-            setup.probe(self.app / setup.CLIENT, self.work, "list", "list_apps", {})
+             self.assertRaisesRegex(RuntimeError, "get_app_state: client/server version mismatch"):
+            setup.probe(self.app / setup.CLIENT, self.work,
+                        [{"name": "get_app_state", "arguments": {}}])
+        summary = json.loads((self.work / "runtime-summary.json").read_text())
+        self.assertEqual(summary["calls"],
+                         [{"name": "get_app_state", "completed": True, "passed": False}])
+
+    def test_runtime_failure_preserves_session_diagnostics(self):
+        summary = {"passed": False, "exit_code": 0, "calls": [{"name": "get_app_state"}]}
+
+        def fail_runtime(app, work):
+            (work / "runtime-summary.json").write_text(json.dumps(summary))
+            raise RuntimeError("NSOSStatusErrorDomain Code=-600 procNotFound")
+
+        setup.verify_runtime.side_effect = fail_runtime
+        output = self.work / "readiness.json"
+        with patch.object(setup, "permission_status", return_value=snapshot(self.app)), \
+             contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            code = setup.main(["--app", str(self.app), "--output", str(output)])
+        result = json.loads(output.read_text())
+        self.assertEqual(code, 1)
+        self.assertFalse(result["ready"])
+        self.assertEqual(result["phase"], "runtime")
+        self.assertEqual(result["runtime"], summary)
+
+    def test_console_keeps_native_file_url_and_only_report_redacts_it(self):
+        url = Path.home().as_uri() + "/.codex/computer-use/Codex%20Computer%20Use.app/"
+        error = f"NSURL={url} NSOSStatusErrorDomain Code=-600 procNotFound"
+        output = self.work / "readiness.json"
+        stderr = io.StringIO()
+        with patch.object(setup, "prepare", side_effect=RuntimeError(error)), \
+             contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(stderr):
+            code = setup.main(["--app", str(self.app), "--output", str(output)])
+        self.assertEqual(code, 1)
+        self.assertIn(url, stderr.getvalue())
+        result = json.loads(output.read_text())
+        self.assertIn("file:///<HOME>/.codex/", result["detail"])
+        self.assertNotIn("file://~", result["detail"])
+
+    def test_default_app_uses_current_home_under_either_shell(self):
+        home = self.work / "Different Home"
+        expected = home / ".codex/computer-use/Codex Computer Use.app"
+        for shell in ("/bin/bash", "/bin/zsh"):
+            with self.subTest(shell=shell), \
+                 patch.dict(os.environ, {"HOME": str(home), "CODEX_HOME": "", "SHELL": shell}), \
+                 patch.object(setup, "prepare", return_value={"ready": False}) as prepare, \
+                 contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                setup.main(["--check"])
+                self.assertEqual(prepare.call_args.args[0], expected.resolve())
+
+
+class RuntimeWorkflowTests(unittest.TestCase):
+    def test_one_client_runs_all_tools_and_observes_asynchronous_input(self):
+        with tempfile.TemporaryDirectory() as directory:
+            work = Path(directory)
+            app = create_app(work)
+            (work / "target.json").write_text("{}")
+            final = {"pid": 123, "text": "computer-use-readyx"}
+            transcript = {"records": [
+                {"direction": "in", "message": {"id": 41, "method": "tools/call",
+                    "params": {"name": "get_app_state"}}},
+                {"direction": "stdout", "message": {"id": 41,
+                    "result": {"content": [{"type": "image", "data": "screenshot"}]}}}
+            ]}
+            process = Mock()
+            process.poll.return_value = None
+            with patch.object(setup, "run"), \
+                 patch.object(setup.subprocess, "Popen", return_value=process), \
+                 patch.object(setup, "probe", return_value=transcript) as probe, \
+                 patch.object(setup, "stop_process") as stop, \
+                 patch.object(setup, "read_json", side_effect=[{}, final, final, final]), \
+                 patch.object(setup.time, "sleep") as sleep:
+                checks = setup.verify_runtime(app, work)
+            probe.assert_called_once()
+            self.assertEqual([call["name"] for call in probe.call_args.args[2]],
+                             ["list_apps", "get_app_state", "type_text", "get_app_state", "press_key"])
+            self.assertTrue(all(checks.values()))
+            sleep.assert_called_once_with(0.05)
+            stop.assert_called_once_with(123)
 
 
 class LaunchTests(unittest.TestCase):

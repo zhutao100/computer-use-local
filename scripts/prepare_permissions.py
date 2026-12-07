@@ -141,25 +141,43 @@ def permission_status(app: Path, library: Path, work: Path) -> dict:
     return run_mode(app, library, work, "status", 15)
 
 
-def probe(client: Path, work: Path, name: str, call: str, params: dict,
-          then_call: str | None = None, then_params: dict | None = None) -> dict:
-    output = work / f"{name}.json"
+def probe(client: Path, work: Path, calls: list[dict]) -> dict:
+    output = work / "runtime.json"
+    calls_file = work / "runtime-calls.json"
+    calls_file.write_text(json.dumps(calls))
     command = [sys.executable, str(SCRIPTS / "probe_mcp.py"), str(client),
-               "--quiet", "--output", str(output), "--timeout", "25",
-               "--accept-elicitation", "--call", call, "--params", json.dumps(params)]
-    if then_call:
-        command += ["--then-call", then_call, "--then-params", json.dumps(then_params)]
-    result = subprocess.run(command, capture_output=True, text=True, timeout=35)
+               "--quiet", "--output", str(output), "--timeout", "60",
+               "--accept-elicitation", "--calls-file", str(calls_file)]
+    result = subprocess.run(command, capture_output=True, text=True, timeout=75)
     transcript = read_json(output)
+    requests = {entry["message"]["id"]: entry["message"]["params"]["name"]
+                for entry in transcript.get("records", []) if entry["direction"] == "in"
+                and entry["message"].get("method") == "tools/call"}
+    responses = {entry["message"].get("id"): entry["message"]
+                 for entry in transcript.get("records", []) if entry["direction"] == "stdout"
+                 and isinstance(entry["message"], dict)
+                 and ("result" in entry["message"] or "error" in entry["message"])}
+    summary = {key: transcript.get(key) for key in ("passed", "pid", "exit_code", "elapsed_seconds")}
+    summary["calls"] = [
+        {"name": name, "completed": identifier in responses,
+         "passed": "result" in responses.get(identifier, {})
+                   and not responses[identifier]["result"].get("isError", False)}
+        for identifier, name in requests.items()
+    ]
+    (work / "runtime-summary.json").write_text(json.dumps(summary))
     if result.returncode or not transcript.get("passed"):
         details = []
-        for entry in transcript.get("records", []):
-            message = entry.get("message")
-            if isinstance(message, dict) and message.get("result", {}).get("isError"):
+        failed_tool = "session"
+        for identifier, message in responses.items():
+            if message.get("result", {}).get("isError"):
+                failed_tool = requests.get(identifier, "session")
                 details.extend(item["text"] for item in message["result"].get("content", [])
                                if item.get("type") == "text")
+            elif "error" in message:
+                failed_tool = requests.get(identifier, "session")
+                details.append(message["error"].get("message", str(message["error"])))
         detail = "; ".join(details) or f"probe exited {result.returncode}"
-        raise RuntimeError(f"MCP readiness check failed: {name}: {detail}")
+        raise RuntimeError(f"MCP readiness check failed: {failed_tool}: {detail}")
     return transcript
 
 
@@ -190,23 +208,32 @@ def verify_runtime(app: Path, work: Path) -> dict:
             raise RuntimeError("readiness input target did not become ready")
         run(["/usr/bin/open", "-g", str(app)])
         client = app / CLIENT
-        probe(client, work, "list", "list_apps", {})
-        typed = probe(client, work, "capture-and-type", "get_app_state",
-                      {"app": identifier}, "type_text",
-                      {"app": identifier, "text": "computer-use-ready"})
-        state = next((entry["message"] for entry in typed["records"]
+        transcript = probe(client, work, [
+            {"name": "list_apps", "arguments": {}},
+            {"name": "get_app_state", "arguments": {"app": identifier}},
+            {"name": "type_text", "arguments": {"app": identifier, "text": "computer-use-ready"}},
+            {"name": "get_app_state", "arguments": {"app": identifier}},
+            {"name": "press_key", "arguments": {"app": identifier, "key": "x"}}
+        ])
+        capture_ids = {entry["message"]["id"] for entry in transcript["records"]
+                       if entry["direction"] == "in"
+                       and entry["message"].get("method") == "tools/call"
+                       and entry["message"]["params"]["name"] == "get_app_state"}
+        state = next((entry["message"] for entry in transcript["records"]
                       if entry["direction"] == "stdout" and
                       isinstance(entry["message"], dict) and
-                      entry["message"].get("id") == 3), {})
+                      entry["message"].get("id") in capture_ids), {})
         if not any(item.get("type") == "image" and item.get("data")
                    for item in state.get("result", {}).get("content", [])):
             raise RuntimeError("get_app_state did not return a screenshot")
-        if read_json(target_report).get("text") != "computer-use-ready":
-            raise RuntimeError("type_text did not reach the readiness input target")
-        probe(client, work, "keyboard", "get_app_state", {"app": identifier},
-              "press_key", {"app": identifier, "key": "x"})
+        deadline = time.monotonic() + 5
+        while (read_json(target_report).get("text") != "computer-use-readyx"
+               and time.monotonic() < deadline):
+            if process.poll() is not None:
+                break
+            time.sleep(0.05)
         if read_json(target_report).get("text") != "computer-use-readyx":
-            raise RuntimeError("press_key did not reach the readiness input target")
+            raise RuntimeError("type_text/press_key did not reach the readiness input target")
         return {"list_apps": True, "screenshot": True, "type_text": True, "press_key": True}
     finally:
         target = read_json(target_report)
@@ -295,7 +322,10 @@ def prepare(app: Path, work: Path, timeout: float, check_only: bool,
                                     else phase["detail"])
                 return result
     result["phase"] = "runtime"
-    result["checks"] = verify_runtime(app, work)
+    try:
+        result["checks"] = verify_runtime(app, work)
+    finally:
+        result["runtime"] = read_json(work / "runtime-summary.json")
     record(permission_status(app, library, work))
     if identity != code_hash(app):
         raise RuntimeError("app identity changed during setup; rerun against the final installed copy")
@@ -306,7 +336,7 @@ def prepare(app: Path, work: Path, timeout: float, check_only: bool,
 
 def redact(value):
     if isinstance(value, str):
-        return value.replace(str(Path.home()), "~")
+        return value.replace(Path.home().as_uri(), "file:///<HOME>").replace(str(Path.home()), "~")
     if isinstance(value, dict):
         return {key: redact(item) for key, item in value.items()}
     if isinstance(value, list):
@@ -337,10 +367,9 @@ def main(argv: list[str] | None = None) -> int:
             result["recovery"] = accessibility_guidance(args.app.expanduser().resolve())
     except KeyboardInterrupt:
         result.update(ready=False, detail="Setup cancelled; rerun after completing approval.")
-    result = redact(result)
     result["elapsed_seconds"] = round(time.monotonic() - started, 3)
     if args.output:
-        args.output.expanduser().write_text(json.dumps(result, indent=2) + "\n")
+        args.output.expanduser().write_text(json.dumps(redact(result), indent=2) + "\n")
     if result.get("ready"):
         print("Computer Use is ready: permissions, screenshot, text input, and keyboard input verified.")
         return 0

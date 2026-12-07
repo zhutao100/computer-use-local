@@ -1,0 +1,98 @@
+{
+  "verified_on": "2026-12-07",
+  "macos": "26.7.2",
+  "architecture": "arm64",
+  "plugin_revision": "local.7",
+  "shared_skill_revision": "d1abbf1",
+  "baseline": {
+    "build": "1002056",
+    "mcp_processes_per_verification": 3,
+    "client_exit_codes": [-15, -15, -15],
+    "service_absent_after_each_probe": true,
+    "operations_passed_on_this_vm": true
+  },
+  "single_session_native_test": {
+    "build": "1002056",
+    "mcp_processes_per_verification": 1,
+    "client_exit_code": 0,
+    "session_elapsed_seconds": 1.155,
+    "verification_elapsed_seconds": 2.046,
+    "calls": [
+      "list_apps",
+      "get_app_state",
+      "type_text",
+      "get_app_state",
+      "press_key"
+    ],
+    "runtime_checks": {
+      "list_apps": true,
+      "screenshot": true,
+      "type_text": true,
+      "press_key": true
+    }
+  },
+  "installed_versions": {
+    "857": {
+      "parent_shell": "bash --noprofile --norc",
+      "initial_permissions_all_denied": true,
+      "ready": true,
+      "elapsed_seconds_including_operator": 44.749,
+      "session_elapsed_seconds": 1.772,
+      "client_exit_code": 0,
+      "all_five_calls_passed": true,
+      "all_runtime_effects_verified": true,
+      "signatures_verified": 6
+    },
+    "1002056": {
+      "parent_shell": "bash --noprofile --norc",
+      "initial_permissions_all_denied": true,
+      "ready": true,
+      "elapsed_seconds_including_operator": 29.761,
+      "session_elapsed_seconds": 1.209,
+      "client_exit_code": 0,
+      "all_five_calls_passed": true,
+      "all_runtime_effects_verified": true,
+      "signatures_verified": 6
+    }
+  },
+  "repeat_installation": {
+    "build": "1002056",
+    "parent_shell": "zsh -f",
+    "app_data_approval_reset_before_cold_start": true,
+    "ready": true,
+    "elapsed_seconds": 4.854,
+    "session_elapsed_seconds": 1.229,
+    "client_exit_code": 0,
+    "approval_requests": 0,
+    "all_five_calls_passed": true,
+    "all_runtime_effects_verified": true
+  },
+  "deterministic_regressions": {
+    "simulated_relaunch_error": "NSOSStatusErrorDomain -600 procNotFound",
+    "separate_sessions_fail_on_relaunch": true,
+    "single_session_succeeds_without_relaunch": true,
+    "failed_call_stops_later_input": true,
+    "graceful_eof_exits_zero": true,
+    "unresponsive_eof_cleanup_bounded": true,
+    "colliding_elicitation_id_does_not_end_workflow": true,
+    "console_preserves_original_url": true,
+    "persisted_report_labels_redacted_file_uri": true,
+    "arbitrary_home_and_both_shell_variables": true,
+    "asynchronous_input_effect_observed": true
+  },
+  "verification": {
+    "project_tests_passed": 31,
+    "shared_skill_tests_passed": 8,
+    "python_syntax": true,
+    "bash_syntax": true,
+    "skill_validation_and_hopper_smoke_tests": true,
+    "originals_matching_archives": {
+      "857": 6,
+      "1002056": 6
+    },
+    "permission_mechanism_changed": false,
+    "input_actions_automatically_replayed": false,
+    "automatic_permission_resets": false
+  },
+  "scope": "Local native checks on the disposable macOS 26.7.2 VM and a deterministic relaunch-failure model; the reporting host's exact LaunchServices process history was not captured. No bash-specific or username-specific failure was established."
+}
