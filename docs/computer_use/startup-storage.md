@@ -19,6 +19,8 @@ There are three production-group URL lookups in the affected executables, includ
 
 ## Local Storage Changes
 
+The addresses in this table describe build `857`; each build's manifest records its discovered locations.
+
 |Executable / original lookup|Replacement|Result|
 |-|-|-|
 |Service `0x100015408`|`NSFileManager.temporaryDirectory`, with `CUA` replacing `IPC`|`$TMPDIR/CUA/computeruse.sock` and its `.lock` file|
@@ -26,6 +28,8 @@ There are three production-group URL lookups in the affected executables, includ
 |Client `0x1000023bc`|`NSFileManager.homeDirectoryForCurrentUser`|Local analytics storage under the same ordinary Application Support directory|
 
 Both binaries' existing `Library/Application Support/Software` literals become the equal-length `Library/Application Support/CodexCUA`. The socket selector uses an existing selector reference on a different page; both its `adrp` and `ldr` instructions change. The old group-identifier argument remains in an unused argument register for these zero-argument Objective-C selectors; it is not consulted. The identifier also remains a separate rendezvous namespace elsewhere, not a filesystem lookup.
+
+Build `1002056` adds a third service getter feeding `EventStreamStorageConfiguration.configure(appGroupContainerURL:)`. Its root is changed to `homeDirectoryForCurrentUser`, preserving the configuration's relative paths without accessing the production group. The caller is validated through a unique function-local call to its exported symbol; see [both-build analysis](versions.md).
 
 The patch preserves directory creation, ownership checks, socket framing, stale-socket handling, and lock-file handling. Existing code produces a user-owned `0700` IPC directory and `0600` socket/lock files. No Full Disk Access grant, TCC database write, or automatic Allow-button click is needed. Old group data is not read or migrated.
 

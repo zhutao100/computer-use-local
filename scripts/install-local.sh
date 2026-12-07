@@ -2,19 +2,41 @@
 set -euo pipefail
 
 prepare_permissions=true
-case "${1:-}" in
-    --skip-permissions) prepare_permissions=false; shift ;;
-    --help|-h)
-        printf 'Usage: %s [--skip-permissions]\nInstall and prepare macOS permissions; --skip-permissions installs without readiness setup.\n' "$0"
-        exit 0
-        ;;
-esac
-if [[ $# -ne 0 ]]; then
-    printf 'Unknown argument: %s\n' "$1" >&2
+app_version=""
+source_app=""
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --skip-permissions)
+            prepare_permissions=false; shift
+            ;;
+        --app-version | --source-app)
+            if [[ $# -lt 2 || -z "$2" ]]; then
+                printf 'Missing value for %s\n' "$1" >&2
+                exit 2
+            fi
+            if [[ "$1" == --app-version ]]; then app_version="$2"; else source_app="$2"; fi
+            shift 2
+            ;;
+        --help | -h)
+            printf 'Usage: %s [--app-version BUILD | --source-app APP] [--skip-permissions]\nUse the catalog default unless an input is selected. Missing catalog apps download automatically.\n' "$0"
+            exit 0
+            ;;
+        *)
+            printf 'Unknown argument: %s\n' "$1" >&2; exit 2
+            ;;
+    esac
+done
+if [[ -n "$app_version" && -n "$source_app" ]]; then
+    printf 'Choose --app-version or --source-app, not both.\n' >&2
     exit 2
 fi
 
 plugin_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+if [[ -z "$source_app" ]]; then
+    resolve_args=(resolve)
+    if [[ -n "$app_version" ]]; then resolve_args+=(--app-version "$app_version"); fi
+    source_app="$(python3 "$plugin_root/scripts/app_assets.py" "${resolve_args[@]}")"
+fi
 runtime_home="${CODEX_HOME:-$HOME/.codex}"
 local_root="$runtime_home/plugins/local"
 source_bundle="$local_root/computer-use"
@@ -30,12 +52,12 @@ done
 rm -rf "$staging/computer-use/scripts/__pycache__"
 rm -f "$staging/computer-use/scripts/.DS_Store"
 python3 "$plugin_root/scripts/patch_app.py" \
-    "$plugin_root/Codex Computer Use.app" \
+    "$source_app" \
     "$staging/computer-use/Codex Computer Use.app" \
     --manifest "$staging/patch-manifest.json" >"$staging/patch.log" 2>&1 || {
-    tail -n 10 "$staging/patch.log" >&2
-    exit 1
-}
+        tail -n 10 "$staging/patch.log" >&2
+        exit 1
+    }
 python3 - "$staging/computer-use/.codex-plugin/plugin.json" \
     "$staging/patch-manifest.json" <<'PY'
 import json
@@ -45,7 +67,9 @@ import sys
 path = Path(sys.argv[1])
 manifest = json.loads(path.read_text())
 app = json.loads(Path(sys.argv[2]).read_text())
-manifest["version"] = f"{app['version']}.{app['build']}-local.4"
+version, build = app["version"], app["build"]
+version = version if version.endswith("." + build) else f"{version}.{build}"
+manifest["version"] = f"{version}-local.5"
 path.write_text(json.dumps(manifest, indent=2) + "\n")
 PY
 if [[ -e "$source_bundle" || -d "$runtime_docs" ]]; then

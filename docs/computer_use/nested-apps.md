@@ -19,7 +19,7 @@ Original designated requirements identify the production publisher. They are not
 
 The guardian and client each contain a `*_Parent.coderequirement` plist with `team-identifier = 2DC432GLL2`. No corresponding active parent constraint is present in their original signature slots. Both obsolete resources are removed only from the generated copy.
 
-The client is the only component in this input with an embedded provisioning profile. The generator removes all audited profiles before signing local copies.
+Both builds contain embedded provisioning profiles in the main app and client. The generator removes all audited profiles before signing local copies.
 
 Signing order is generated from the complete inventory: embedded plugin/tool before installer, nested apps before outer app. The installed audit confirms six valid ad-hoc signatures, empty local entitlements, and no remaining requirement resources/profiles.
 

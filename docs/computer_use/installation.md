@@ -12,11 +12,13 @@ The current input already uses the expected `com.openai` identifiers; installati
 
 ## Rebuild
 
-With the unchanged supplied app present in the source workspace:
+Choose a reviewed input from the catalog, using a local app/archive when available and an authenticated private download otherwise:
 
 ```sh
-python3 scripts/patch_app.py "Codex Computer Use.app" --dry-run --manifest /tmp/computer-use-plan.json
+source_app="$(python3 scripts/app_assets.py resolve)"
+python3 scripts/patch_app.py "$source_app" --dry-run --manifest /tmp/computer-use-plan.json
 ./scripts/install-local.sh
+./scripts/install-local.sh --app-version 857
 codex plugin list
 ```
 
@@ -68,4 +70,4 @@ Fresh-consent and repeat-run results for the current setup workflow are recorded
 
 The [storage fix](startup-storage.md) does not require App Data consent or Full Disk Access. Per-app MCP approval remains part of the normal workflow.
 
-Only the reviewed thin-arm64 pattern family is supported. The installer was not used to modify system login authorization, and an actual locked-screen SecurityAgent/guardian session was not tested; see [nested component scope](nested-apps.md).
+Only the two reviewed thin-arm64 pattern families are supported; see [both-build validation](versions.md) and [private asset distribution](distribution.md). The installer was not used to modify system login authorization, and an actual locked-screen SecurityAgent/guardian session was not tested; see [nested component scope](nested-apps.md).

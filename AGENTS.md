@@ -1,6 +1,7 @@
 # Computer Use Local Build
 
 - Treat the supplied `.app` as a read-only input. The patcher requires the consolidated namespace and complete six-executable inventory, then validates unique arm64 instruction patterns and function-local semantic anchors before copying.
+- `assets/app-versions.json` pins private release archives; originals/cache live under ignored `apps/`. Keep app ZIPs out of Git history, verify hashes before extraction, and never commit credentials.
 - Research and installation instructions live in `docs/computer_use/`; install copies the documents into `${CODEX_HOME:-$HOME/.codex}/docs/computer_use/`.
 - `scripts/install-local.sh` builds and registers the local plugin. It preserves an earlier generated source bundle before replacing it.
 - After code changes, run Python syntax checks, `python3 -m unittest discover -s tests -q`, `bash -n scripts/install-local.sh`, signature verification, and `scripts/probe_mcp.py --quiet` against the installed client.
@@ -10,4 +11,5 @@
 - Keep service/client storage off the production group container. Verify cold startup after resetting only this app's `SystemPolicyAppData` approval; do not replace the storage fix with an Allow click or a broader grant.
 - Sign every audited nested target inside-out, including the installer tool and authorization plugin. Preserve the socket response decision when removing its inline peer-signing check.
 - Keep evidence and generated hashes synchronized with the scripts. Zero or ambiguous pattern matches require analysis, never an offset fallback.
+- Both caller families must remain supported. The newer PID path needs its stack-buffer setup before the accepted continuation; its extra group getter is anchored to the exported event-stream configuration function.
 - Generic Mach-O and MCP helpers are vendored from `hopper-disassembler-analysis/scripts/`; keep those copies identical when updating the skill.

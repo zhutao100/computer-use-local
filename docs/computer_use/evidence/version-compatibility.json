@@ -1,0 +1,93 @@
+{
+  "verified_on": "2026-12-06",
+  "repository": "zhutao100/computer-use-local",
+  "repository_private": true,
+  "anonymous_api_status": 404,
+  "release": "app-bundles-v1",
+  "default_build": "1002056",
+  "versions": {
+    "857": {
+      "app_version": "1.0",
+      "caller_families": {
+        "Contents/MacOS/SkyComputerUseService": "legacy",
+        "Contents/SharedSupport/CUALockScreenGuardian.app/Contents/MacOS/CUALockScreenGuardian": "legacy"
+      },
+      "storage_getters": {
+        "Contents/MacOS/SkyComputerUseService": [
+          "socket",
+          "analytics"
+        ],
+        "Contents/SharedSupport/SkyComputerUseClient.app/Contents/MacOS/SkyComputerUseClient": [
+          "analytics"
+        ]
+      },
+      "removed_provisioning_profiles": 2,
+      "installed_signatures_verified": 6,
+      "original_executables_unchanged": 6,
+      "code_directory_hash": "efe714d26204a9d6c2ff4297c34b6af0536bfe3b",
+      "permissions": {
+        "post_event": true,
+        "accessibility": true,
+        "screen_capture": true
+      },
+      "mcp_checks": {
+        "list_apps": true,
+        "screenshot": true,
+        "type_text": true,
+        "press_key": true
+      },
+      "ready": true,
+      "private_archive_round_trip": "six matching executable hashes and modes"
+    },
+    "1002056": {
+      "app_version": "26.1119.1002056",
+      "caller_families": {
+        "Contents/MacOS/SkyComputerUseService": "swift-26",
+        "Contents/SharedSupport/CUALockScreenGuardian.app/Contents/MacOS/CUALockScreenGuardian": "swift-26"
+      },
+      "storage_getters": {
+        "Contents/MacOS/SkyComputerUseService": [
+          "socket",
+          "event_stream",
+          "analytics"
+        ],
+        "Contents/SharedSupport/SkyComputerUseClient.app/Contents/MacOS/SkyComputerUseClient": [
+          "analytics"
+        ]
+      },
+      "removed_provisioning_profiles": 2,
+      "installed_signatures_verified": 6,
+      "original_executables_unchanged": 6,
+      "code_directory_hash": "49240055047e26165b419e4c4dc8657494fe2360",
+      "permissions": {
+        "post_event": true,
+        "accessibility": true,
+        "screen_capture": true
+      },
+      "mcp_checks": {
+        "list_apps": true,
+        "screenshot": true,
+        "type_text": true,
+        "press_key": true
+      },
+      "ready": true,
+      "private_archive_round_trip": "six matching executable hashes and modes"
+    }
+  },
+  "automatic_fetch_install": {
+    "passed": true,
+    "build": "1002056",
+    "began_without_local_app_or_archive": true,
+    "ready": true,
+    "mcp_checks": {
+      "list_apps": true,
+      "screenshot": true,
+      "type_text": true,
+      "press_key": true
+    }
+  },
+  "app_data_approval_rows": 0,
+  "unit_tests_passed": 21,
+  "shared_skill_revision": "09bd0cb",
+  "scope": "Reviewed thin-arm64 layouts; desktop MCP operations, not a full locked-screen cycle"
+}

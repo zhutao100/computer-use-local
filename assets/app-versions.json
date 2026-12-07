@@ -1,0 +1,21 @@
+{
+  "repository": "zhutao100/computer-use-local",
+  "release": "app-bundles-v1",
+  "default": "1002056",
+  "versions": {
+    "857": {
+      "version": "1.0",
+      "build": "857",
+      "architecture": "arm64",
+      "archive": "computer-use-857-arm64.zip",
+      "sha256": "871199bdab584e20b14b8dc1dfa509b32c7edadef7580d0992afeea376c24648"
+    },
+    "1002056": {
+      "version": "26.1119.1002056",
+      "build": "1002056",
+      "architecture": "arm64",
+      "archive": "computer-use-1002056-arm64.zip",
+      "sha256": "7400426b04b30b800d3425bf9569293ee40a280279e088299a3613a9c33433a3"
+    }
+  }
+}

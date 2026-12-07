@@ -1,12 +1,14 @@
 # Caller Checks and Local Runtime
 
-## Current Input
+## Build 857 Baseline
 
 The supplied app is version 1.0, build 857, thin arm64. Its app and nested-code identifiers already use `com.openai`; the builder preserves them. All six original executable signatures verify. The original client completes MCP discovery, and the original installer/status tool run successfully.
 
-There is no longer an identifier-rewrite step or a current client-launch failure attributed to the previous bundle metadata. Input/output hashes are recorded in `patch-manifest.json`; original signing metadata is in `evidence/source-signatures.json`.
+There is no longer an identifier-rewrite step or a current client-launch failure attributed to the previous bundle metadata. This baseline's input/output hashes are recorded in `evidence/build-857-patches.json`; original signing metadata is in `evidence/source-signatures.json`.
 
 Research used Hopper 6.2.9, its Python snapshots/MCP interface, LLDB, signature parsing, and local process tests. No web research was used.
+
+The newer build `1002056` uses a second reviewed caller family and an additional storage getter; see [both-build analysis](versions.md). The addresses below describe the build `857` baseline.
 
 ## Calling Workflow
 

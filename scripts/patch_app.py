@@ -41,7 +41,27 @@ PID_ENTRY = Pattern.parse(
 PID_ACCEPT = Pattern.parse(
     "aa1803e0 94000000/fc000000 a94c669b aa1403fa a94d5288 "
     "aa1703e0 d63f0100 aa0003f8 f9400808")
-IPC_COMPONENT = Pattern.parse("528a0920 72a00860 d2fc6001 52800022 94000000/fc000000")
+EVENT_ENTRY_26 = Pattern.parse(
+    "aa0003f4 94000000/fc000000 b7000000/fff8001f aa0003f3 "
+    "d2888657 f2a68877 f2c64677 f2e988f7")
+EVENT_ACCEPT_26 = Pattern.parse(
+    "aa0003f6 aa1403e0 94000000/fc000000 36000017/fff8001f "
+    "910003f7/ffc003ff a94aa369 a90827e8 a94bd378")
+PID_ENTRY_26 = Pattern.parse(
+    "aa1503f6 aa1403f3 aa0203f9 aa0103fa aa0003f8 aa0803f7 "
+    "90000000/9f00001f 91000000/ffc003ff 90000001/9f00001f "
+    "91000021/ffc003ff 94000000/fc000000")
+PID_ACCEPT_26 = Pattern.parse(
+    "910743fc 9103c3fb aa1403e0 94000000/fc000000 "
+    "a94aea68 f81b83a8 a94bd268 aa1803e0 d63f0100")
+CALLER_FAMILIES = (
+    ("legacy", EVENT_ENTRY, EVENT_ACCEPT, PID_ENTRY, PID_ACCEPT, 20),
+    ("swift-26", EVENT_ENTRY_26, EVENT_ACCEPT_26, PID_ENTRY_26, PID_ACCEPT_26, 22),
+)
+IPC_COMPONENT = Pattern.parse("528a0920 72a00860 d2fc6001 52800022")
+EVENT_STREAM_CONFIG = (
+    "_$s11ComputerUse31EventStreamStorageConfigurationO9configure"
+    "20appGroupContainerURLy10Foundation0K0VSg_tFZ")
 CONNECTED = Pattern.parse(
     "910003e1/ffc003ff aa1403e0 52800d42 94000000/fc000000 34000000/ff00001f")
 READ_RESPONSE = Pattern.parse(
@@ -77,37 +97,53 @@ def team_pattern(team: str) -> Pattern:
     return Pattern.parse(" ".join(f"{word:08x}" for word in words))
 
 
-def caller_checks(plan: Plan) -> None:
+def caller_family(image: Image) -> tuple:
+    populations = [(family, len(image.find(family[1])), len(image.find(family[3])))
+                   for family in CALLER_FAMILIES]
+    present = [(family, event, pid) for family, event, pid in populations if event or pid]
+    if len(present) != 1 or present[0][1:] != (1, 1):
+        counts = ", ".join(f"{family[0]}={event}/{pid}" for family, event, pid in populations)
+        raise ValueError(f"expected one complete caller-pattern family: {counts}")
+    return present[0][0]
+
+
+def caller_checks(plan: Plan) -> str:
     image = plan.image
-    event = image.unique(EVENT_ENTRY)
+    name, event_entry, event_accept, pid_entry, pid_accept, flag = caller_family(image)
+    event = image.unique(event_entry)
     event_bounds = image.function_bounds(event)
-    pid = image.unique(PID_ENTRY)
+    pid = image.unique(pid_entry)
     pid_bounds = image.function_bounds(pid)
     if event_bounds == pid_bounds:
         raise ValueError("caller resolvers unexpectedly share a function")
     for bounds in (event_bounds, pid_bounds):
         for team in ("2DC432GLL2", "HX7739G8FX"):
             image.unique(team_pattern(team), bounds)
-    accepted = image.unique(EVENT_ACCEPT, event_bounds) + 16
+    accepted = image.unique(event_accept, event_bounds) + 16
     site = event + 16
-    plan.edit(site, struct.pack("<I", 0x52800034) + branch(site + 4, accepted),
+    plan.edit(site, struct.pack("<I", 0x52800020 | flag) + branch(site + 4, accepted),
               "accept Apple-event sender after PID extraction")
-    accepted = image.unique(PID_ACCEPT, pid_bounds) + 8
-    site = pid + 20
-    plan.edit(site, branch(site, accepted),
+    accepted = image.unique(pid_accept, pid_bounds)
+    site = pid + (20 if name == "legacy" else 24)
+    # The newer continuation needs two stack-buffer bases, but not the skipped release.
+    prefix = b"" if name == "legacy" else image.read(accepted, 8)
+    accepted += 8 if name == "legacy" else 16
+    plan.edit(site, prefix + branch(site + len(prefix), accepted),
               "accept PID/audit-token sender after skipped object release")
+    return name
 
 
-def storage(plan: Plan, expected: int) -> None:
+def storage(plan: Plan, *, service: bool) -> list[str]:
     image = plan.image
     selector = image.selector("containerURLForSecurityApplicationGroupIdentifier:")
     references = image.references(selector)
-    if len(references) != expected:
+    expected = (2, 3) if service else (1,)
+    if len(references) not in expected:
         raise ValueError(f"expected {expected} production-group lookups, found {len(references)}")
     analytics = image.string(OLD_ANALYTICS, "__cstring")
     analytics_references = image.references(analytics)
     socket_references = []
-    if expected == 2:
+    if service:
         socket_references = image.references(image.string("computeruse.sock", "__cstring"))
     kinds = []
     for site in references:
@@ -116,17 +152,34 @@ def storage(plan: Plan, expected: int) -> None:
         start, end = image.function_bounds(site)
         is_socket = any(start <= address < end for address in socket_references)
         is_analytics = any(start <= address < end for address in analytics_references)
-        if is_socket == is_analytics:
+        if is_socket and is_analytics:
             raise ValueError("cannot classify group lookup from function-local pathname references")
+        kind = "socket" if is_socket else "analytics"
+        if not is_socket and not is_analytics:
+            if not service or len(references) != 3:
+                raise ValueError("unreviewed group-container getter")
+            target = image.symbol(EVENT_STREAM_CONFIG)
+            calls = [
+                address for address in range(start, end, 4)
+                if image.word(address) & 0xFC000000 == 0x94000000
+                and image.branch_target(address) == target
+            ]
+            if len(calls) != 1 or calls[0] <= site:
+                raise ValueError("group getter lacks its function-local event-stream configuration anchor")
+            kind = "event_stream"
         name = "temporaryDirectory" if is_socket else "homeDirectoryForCurrentUser"
-        plan.address_pair(site, image.selector(name), f"local storage root: {name}")
-        kinds.append("socket" if is_socket else "analytics")
+        plan.address_pair(site, image.selector(name), f"local {kind} storage root: {name}")
+        kinds.append(kind)
         if is_socket:
             component = image.unique(IPC_COMPONENT, (start, end))
             plan.edit(component, bytes.fromhex("60a88a522008a072"), "socket subdirectory: CUA")
-    if sorted(kinds) != (["analytics", "socket"] if expected == 2 else ["analytics"]):
+    population = ["analytics", "socket"] if service else ["analytics"]
+    if service and len(references) == 3:
+        population.append("event_stream")
+    if sorted(kinds) != sorted(population):
         raise ValueError("unexpected storage getter population")
     plan.edit(analytics, NEW_ANALYTICS.encode(), "local analytics directory")
+    return kinds
 
 
 def authorization_peer(plan: Plan) -> None:
@@ -171,15 +224,17 @@ def create_plan(source: Path):
             if not info["CFBundleIdentifier"].startswith("com.openai.sky.CUAService"):
                 raise ValueError("nested app identifier is outside the consolidated namespace")
     plans = {}
+    report["caller_families"] = {}
+    report["storage_getters"] = {}
     for relative in sorted(executables):
         image = Image(source / relative)
         if image.fat:
             raise ValueError("this app patch family supports thin arm64 inputs, not mixed architectures")
         plan = Plan(image)
         if relative in (SERVICE, GUARDIAN):
-            caller_checks(plan)
+            report["caller_families"][str(relative)] = caller_checks(plan)
         if relative in (SERVICE, CLIENT):
-            storage(plan, 2 if relative == SERVICE else 1)
+            report["storage_getters"][str(relative)] = storage(plan, service=relative == SERVICE)
         if relative == AUTHORIZATION:
             authorization_peer(plan)
         plans[relative] = plan
@@ -228,7 +283,9 @@ def main() -> None:
         manifest = {
             "build": report["bundle_build"], "version": report["bundle_version"],
             "architecture": "arm64",
-            "patch_family": "computer-use-arm64-v3", "mode": "planned" if args.dry_run else "built",
+            "patch_family": "computer-use-arm64-v4", "mode": "planned" if args.dry_run else "built",
+            "caller_families": report["caller_families"],
+            "storage_getters": report["storage_getters"],
             "bundle_identifier": report["bundle_identifier"],
             "patches": [
                 {"file": str(relative), **edit, "offset": hex(edit["offset"]),
@@ -248,6 +305,8 @@ def main() -> None:
             "automatic_updates": False,
             "storage": {"socket": "$TMPDIR/CUA/computeruse.sock",
                         "analytics_directory": "~/Library/Application Support/CodexCUA",
+                        **({"event_stream_root": "~"}
+                           if "event_stream" in report["storage_getters"].get(str(SERVICE), []) else {}),
                         "production_app_group_access": False},
         }
         serialized = json.dumps(redact_tree(manifest), indent=2) + "\n"
