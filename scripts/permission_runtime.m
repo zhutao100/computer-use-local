@@ -1,6 +1,49 @@
 #import <AppKit/AppKit.h>
 #import <ApplicationServices/ApplicationServices.h>
+#import <Security/Security.h>
+#import <sys/stat.h>
 #import <unistd.h>
+
+static NSDictionary *accessibilityProbe(void) {
+    AXUIElementRef root = AXUIElementCreateSystemWide();
+    AXUIElementSetMessagingTimeout(root, 1);
+    CFTypeRef application = NULL;
+    AXError error = AXUIElementCopyAttributeValue(root, kAXFocusedApplicationAttribute, &application);
+    if (application) CFRelease(application);
+    CFRelease(root);
+    return @{
+        @"preflight": AXIsProcessTrusted() ? @YES : @NO,
+        @"api_error": @(error),
+        @"operational": error == kAXErrorSuccess ? @YES : @NO
+    };
+}
+
+static NSDictionary *identity(void) {
+    SecCodeRef code = NULL;
+    CFDictionaryRef information = NULL;
+    OSStatus result = SecCodeCopySelf(kSecCSDefaultFlags, &code);
+    OSStatus validity = result;
+    if (result == errSecSuccess) {
+        validity = SecCodeCheckValidity(code, kSecCSDefaultFlags, NULL);
+        result = SecCodeCopySigningInformation((SecStaticCodeRef)code,
+            kSecCSSigningInformation | kSecCSDynamicInformation, &information);
+        CFRelease(code);
+    }
+    NSDictionary *signing = CFBridgingRelease(information);
+    NSData *hash = signing[(__bridge NSString *)kSecCodeInfoUnique];
+    NSMutableString *hex = [NSMutableString string];
+    const unsigned char *bytes = hash.bytes;
+    for (NSUInteger index = 0; index < hash.length; index++) [hex appendFormat:@"%02x", bytes[index]];
+    struct stat console;
+    uid_t consoleUID = stat("/dev/console", &console) == 0 ? console.st_uid : (uid_t)-1;
+    return @{
+        @"bundle_path": NSBundle.mainBundle.bundleURL.URLByResolvingSymlinksInPath.path ?: @"",
+        @"executable_path": NSBundle.mainBundle.executableURL.URLByResolvingSymlinksInPath.path ?: @"",
+        @"cdhash": hex, @"signing_error": @(result), @"validity_error": @(validity),
+        @"signing_identifier": signing[(__bridge NSString *)kSecCodeInfoIdentifier] ?: @"",
+        @"uid": @(getuid()), @"effective_uid": @(geteuid()), @"console_uid": @(consoleUID)
+    };
+}
 
 static NSDictionary *permissions(void) {
     return @{
@@ -14,7 +57,8 @@ static void report(NSString *path, NSString *state, NSString *detail) {
     NSDictionary *value = @{
         @"state": state, @"detail": detail, @"pid": @(getpid()),
         @"bundle_identifier": NSBundle.mainBundle.bundleIdentifier ?: @"",
-        @"permissions": permissions()
+        @"permissions": permissions(), @"accessibility_probe": accessibilityProbe(),
+        @"identity": identity()
     };
     NSData *data = [NSJSONSerialization dataWithJSONObject:value options:0 error:nil];
     [data writeToFile:path options:NSDataWritingAtomic error:nil];
@@ -106,14 +150,21 @@ static void stopRuntime(void) {
     }
 }
 
-static NSString *requestAccessibility(void) {
-    if (AXIsProcessTrusted()) return @"already_granted";
+static NSString *requestAccessibility(NSString *path, NSDate *deadline) {
+    if ([accessibilityProbe()[@"operational"] boolValue]) return @"already_granted";
     AXIsProcessTrustedWithOptions((__bridge CFDictionaryRef)@{
         (__bridge NSString *)kAXTrustedCheckOptionPrompt: @YES
     });
+    [NSWorkspace.sharedWorkspace activateFileViewerSelectingURLs:@[NSBundle.mainBundle.bundleURL]];
     openSettings(@"Privacy_Accessibility");
     // The first AX grant must come from the user, not from an untrusted UI driver.
-    return @"approval_requested";
+    report(path, @"running", @"approval_requested");
+    while (deadline.timeIntervalSinceNow > 0) {
+        // The trust preflight can be cached in this process; test a real AX operation.
+        if ([accessibilityProbe()[@"operational"] boolValue]) return @"granted";
+        tick();
+    }
+    return @"accessibility_approval_timeout";
 }
 
 static void dismissScreenRequest(void) {
@@ -382,7 +433,7 @@ static int permissionMain(int argc, const char **argv) {
             report(path, @"running", mode);
             NSString *detail = @"checked";
             if ([mode isEqual:@"stop"]) stopRuntime();
-            else if ([mode isEqual:@"accessibility"]) detail = requestAccessibility();
+            else if ([mode isEqual:@"accessibility"]) detail = requestAccessibility(path, deadline);
             else if ([mode isEqual:@"screen"]) detail = requestScreen(deadline);
             else if ([mode isEqual:@"post"]) {
                 if (!CGPreflightPostEventAccess()) CGRequestPostEventAccess();

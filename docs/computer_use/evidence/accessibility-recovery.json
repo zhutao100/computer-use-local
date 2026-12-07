@@ -1,0 +1,114 @@
+{
+  "verified_on": "2026-12-07",
+  "macos": "26.7.2",
+  "architecture": "arm64",
+  "plugin_revision": "local.6",
+  "stale_grant_reproduction": {
+    "bundle_identifier": "com.openai.sky.CUAService",
+    "settings_row_enabled": true,
+    "approved_build": "1002056",
+    "approved_cdhash": "49240055047e26165b419e4c4dc8657494fe2360",
+    "denied_build": "857",
+    "denied_cdhash": "efe714d26204a9d6c2ff4297c34b6af0536bfe3b",
+    "denied_ax_error": -25204,
+    "off_on_preserved_other_build_grant": true,
+    "adding_exact_copy_repaired_grant": true
+  },
+  "live_requester_after_approval": {
+    "build": "857",
+    "preflight": false,
+    "ax_operation_succeeded": true,
+    "ax_error": 0,
+    "fresh_process_preflight": true,
+    "signature_valid": true,
+    "running_cdhash_matched": true,
+    "uid_effective_uid_console_uid_matched": true
+  },
+  "revoked_permission_setup": {
+    "build": "1002056",
+    "initial_permissions": {
+      "accessibility": false,
+      "post_event": false,
+      "screen_capture": false
+    },
+    "operator_action": "Enable the initial Accessibility switch in native System Settings",
+    "administrator_sheet": "Not required in this already-unlocked Settings session",
+    "screen_recording_automated": true,
+    "ready": true,
+    "elapsed_seconds": 22.639,
+    "runtime_checks": {
+      "list_apps": true,
+      "screenshot": true,
+      "type_text": true,
+      "press_key": true
+    }
+  },
+  "unapproved_copy_timeout": {
+    "timeout_seconds": 180,
+    "elapsed_seconds": 182.662,
+    "ready": false,
+    "phase": "accessibility",
+    "progress_interval_seconds": 10,
+    "retained_identity_and_permissions": true,
+    "exact_copy_recovery_instructions": true
+  },
+  "installed_legacy_verification": {
+    "build": "857",
+    "ready": true,
+    "elapsed_seconds": 6.778,
+    "runtime_checks": {
+      "list_apps": true,
+      "screenshot": true,
+      "type_text": true,
+      "press_key": true
+    },
+    "signatures_verified": 6
+  },
+  "installed_default_verification": {
+    "build": "1002056",
+    "initial_permissions_all_denied": true,
+    "ready": true,
+    "elapsed_seconds": 42.447,
+    "includes_operator_wait": true,
+    "accessibility_request": "granted",
+    "screen_recording_request": "restart_required",
+    "runtime_checks": {
+      "list_apps": true,
+      "screenshot": true,
+      "type_text": true,
+      "press_key": true
+    },
+    "signatures_verified": 6
+  },
+  "repeat_installation": {
+    "build": "1002056",
+    "ready": true,
+    "elapsed_seconds": 5.795,
+    "approval_requests": 0,
+    "all_runtime_checks_passed": true
+  },
+  "cold_start_after_app_data_reset": {
+    "build": "1002056",
+    "reset_service": "SystemPolicyAppData",
+    "ready": true,
+    "elapsed_seconds": 4.698,
+    "approval_requests": 0,
+    "all_runtime_checks_passed": true
+  },
+  "verification": {
+    "unit_tests_passed": 27,
+    "permission_tests_passed": 14,
+    "python_syntax": true,
+    "bash_syntax": true,
+    "native_build": "clang -fobjc-arc -Werror, including Security.framework",
+    "original_executables_matching_published_archives": {
+      "857": 6,
+      "1002056": 6
+    },
+    "filesystem_alias_identity_checked": true,
+    "direct_tcc_database_writes": false,
+    "automatic_permission_resets": false,
+    "setup_stores_credentials": false
+  },
+  "scope": "App-specific grant revocation on a disposable VM, not an independent reproduction on the reporting host; desktop MCP operations, not locked-screen login"
+}

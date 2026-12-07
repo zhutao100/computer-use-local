@@ -2,6 +2,7 @@
 """Prepare the installed app's macOS permissions, then exercise its real MCP client."""
 
 import argparse
+from collections.abc import Callable
 from datetime import datetime, timezone
 import json
 import math
@@ -45,13 +46,42 @@ def stop_process(pid: int) -> None:
 def build_native(work: Path) -> Path:
     library = work / "permission_runtime.dylib"
     run(["/usr/bin/xcrun", "clang", "-fobjc-arc", "-Werror", "-dynamiclib",
-         "-framework", "AppKit", "-framework", "ApplicationServices",
+         "-framework", "AppKit", "-framework", "ApplicationServices", "-framework", "Security",
          str(SCRIPTS / "permission_runtime.m"), "-o", str(library)])
     run(["/usr/bin/codesign", "--sign", "-", str(library)])
     return library
 
 
-def run_mode(app: Path, library: Path, work: Path, mode: str, timeout: float) -> dict:
+def validate_session() -> None:
+    if os.getuid() == 0 or os.geteuid() != os.getuid() or os.getuid() != os.stat("/dev/console").st_uid:
+        raise RuntimeError("Run setup as the logged-in desktop user, without sudo; "
+                           "enter administrator credentials only in macOS dialogs.")
+
+
+def validate_identity(app: Path, status: dict) -> None:
+    identity = status.get("identity", {})
+    info = plistlib.loads((app / "Contents/Info.plist").read_bytes())
+    executable = app / "Contents/MacOS" / info["CFBundleExecutable"]
+    expected_hash = code_hash(app)
+    if (status.get("bundle_identifier") != BUNDLE_ID or
+            identity.get("signing_identifier") != BUNDLE_ID or
+            Path(identity.get("bundle_path", "")).resolve() != app.resolve() or
+            Path(identity.get("executable_path", "")).resolve() != executable.resolve() or
+            identity.get("cdhash") != expected_hash or
+            identity.get("signing_error") != 0 or identity.get("validity_error") != 0):
+        raise RuntimeError(
+            "permission check ran under the wrong app identity: "
+            f"observed {identity.get('bundle_path')} ({identity.get('cdhash')}), "
+            f"signing/validity errors {identity.get('signing_error')}/{identity.get('validity_error')}; "
+            f"expected {app} ({expected_hash}). Rerun against the final installed copy.")
+    expected_uid = os.getuid()
+    if expected_uid == 0 or any(identity.get(key) != expected_uid for key in
+                                ("uid", "effective_uid", "console_uid")):
+        raise RuntimeError("permission check ran outside the logged-in desktop user's session")
+
+
+def run_mode(app: Path, library: Path, work: Path, mode: str, timeout: float,
+             on_status: Callable[[dict], None] | None = None) -> dict:
     report = work / f"{mode}.json"
     report.unlink(missing_ok=True)
     command = ["/usr/bin/open", "-g", "-n", "-W",
@@ -63,21 +93,34 @@ def run_mode(app: Path, library: Path, work: Path, mode: str, timeout: float) ->
                "--stderr", str(work / f"{mode}.stderr"), str(app)]
     process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     deadline = time.monotonic() + timeout + 5
+    next_progress = time.monotonic() + 10
     status = {}
+    previous = {}
     try:
         while time.monotonic() < deadline:
             status = read_json(report)
             exited = process.poll() is not None
             if exited:
                 status = read_json(report)
+            if status.get("state") == "complete" or (status != previous and status.get("identity")):
+                validate_identity(app, status)
+            if status != previous and status.get("identity"):
+                if on_status:
+                    on_status(status)
+                previous = status
             if status.get("state") == "complete":
-                if status.get("bundle_identifier") != BUNDLE_ID:
-                    raise RuntimeError("permission check ran under the wrong app identity")
                 return status
             if exited:
                 _, diagnostic = process.communicate()
                 raise RuntimeError(diagnostic.decode().strip() or
                                    f"app did not enter the {mode} permission workflow")
+            if mode == "accessibility" and time.monotonic() >= next_progress:
+                remaining = max(0, math.ceil(deadline - time.monotonic() - 5))
+                print(f"Still waiting for Accessibility ({remaining}s left). "
+                      "An enabled row can belong to another build. Use + to add the "
+                      "exact app revealed in Finder; unlocking Settings alone is not approval.",
+                      flush=True)
+                next_progress = time.monotonic() + 10
             time.sleep(0.1)
         raise RuntimeError(f"{mode} permission workflow timed out")
     finally:
@@ -87,11 +130,15 @@ def run_mode(app: Path, library: Path, work: Path, mode: str, timeout: float) ->
             process.communicate(timeout=3)
         except subprocess.TimeoutExpired:
             process.terminate()
-            process.communicate(timeout=3)
+            try:
+                process.communicate(timeout=3)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.communicate(timeout=3)
 
 
 def permission_status(app: Path, library: Path, work: Path) -> dict:
-    return run_mode(app, library, work, "status", 15)["permissions"]
+    return run_mode(app, library, work, "status", 15)
 
 
 def probe(client: Path, work: Path, name: str, call: str, params: dict,
@@ -105,7 +152,14 @@ def probe(client: Path, work: Path, name: str, call: str, params: dict,
     result = subprocess.run(command, capture_output=True, text=True, timeout=35)
     transcript = read_json(output)
     if result.returncode or not transcript.get("passed"):
-        raise RuntimeError(f"MCP readiness check failed: {name}")
+        details = []
+        for entry in transcript.get("records", []):
+            message = entry.get("message")
+            if isinstance(message, dict) and message.get("result", {}).get("isError"):
+                details.extend(item["text"] for item in message["result"].get("content", [])
+                               if item.get("type") == "text")
+        detail = "; ".join(details) or f"probe exited {result.returncode}"
+        raise RuntimeError(f"MCP readiness check failed: {name}: {detail}")
     return transcript
 
 
@@ -173,49 +227,91 @@ def code_hash(app: Path) -> str:
     raise RuntimeError("installed app has no code-directory hash")
 
 
-def prepare(app: Path, work: Path, timeout: float, check_only: bool) -> dict:
+def accessibility_guidance(app: Path) -> str:
+    return ("Accessibility is not effective for the installed app. Completing the password "
+            "dialog only unlocks Settings. In Accessibility, use + and Command-Shift-G to "
+            f"add this exact copy: {app}. Enable its switch. If an enabled stale row remains, "
+            "remove that Codex Computer Use row and add this copy again; off/on alone may "
+            "keep the old build's signature. Setup continues automatically while running; "
+            "otherwise rerun after approving it.")
+
+
+def prepare(app: Path, work: Path, timeout: float, check_only: bool,
+            result: dict | None = None) -> dict:
+    if result is None:
+        result = {}
+    result.update({
+        "schema_version": 2, "checked_at": datetime.now(timezone.utc).isoformat(),
+        "bundle_identifier": BUNDLE_ID, "app_path": str(app),
+        "checks": {}, "request_details": {}, "ready": False, "check_only": check_only
+    })
+    validate_session()
     info = plistlib.loads((app / "Contents/Info.plist").read_bytes())
-    if info.get("CFBundleIdentifier") != BUNDLE_ID or not (app / CLIENT).is_file():
+    if (info.get("CFBundleIdentifier") != BUNDLE_ID or not info.get("CFBundleExecutable") or
+            not (app / CLIENT).is_file()):
         raise RuntimeError("supply the final installed Computer Use app bundle")
     run(["/usr/bin/codesign", "--verify", "--deep", "--strict", str(app)])
     identity = code_hash(app)
+    result["cdhash"] = identity
     library = build_native(work)
-    result = {
-        "schema_version": 1, "checked_at": datetime.now(timezone.utc).isoformat(),
-        "bundle_identifier": BUNDLE_ID, "cdhash": identity,
-        "permissions": permission_status(app, library, work),
-        "checks": {}, "ready": False, "check_only": check_only
-    }
+
+    def record(status: dict) -> None:
+        result["permissions"] = status["permissions"]
+        result["identity"] = status["identity"]
+        result["accessibility_probe"] = status["accessibility_probe"]
+        result["native_detail"] = status["detail"]
+
+    record(permission_status(app, library, work))
+    result["initial_permissions"] = result["permissions"].copy()
     if check_only:
         result["permissions_granted"] = all(result["permissions"].values())
         return result
     run_mode(app, library, work, "stop", 10)
     for permission, mode, instruction in [
         ("accessibility", "accessibility",
-         "Enable Codex Computer Use in Accessibility. Enter credentials only in macOS dialogs."),
+         "Enable the exact installed Codex Computer Use copy in Accessibility. "
+         "Enter credentials only in macOS dialogs."),
         ("post_event", "post",
          "Preparing keyboard and pointer input permission."),
         ("screen_capture", "screen",
          "Preparing Screen Recording. Complete any macOS administrator dialog.")
     ]:
         if not result["permissions"][permission]:
+            result["phase"] = permission
             print(instruction, flush=True)
-            phase = run_mode(app, library, work, mode, timeout)
-            result["permissions"] = permission_status(app, library, work)
-            if mode == "accessibility" and phase["detail"] == "approval_requested":
-                deadline = time.monotonic() + timeout
+            if mode == "accessibility":
+                print(accessibility_guidance(app), flush=True)
+            phase = run_mode(app, library, work, mode, timeout, on_status=record)
+            result["request_details"][permission] = phase["detail"]
+            # The live requester's preflight may still be cached after AX calls start working.
+            record(permission_status(app, library, work))
+            if mode == "accessibility" and phase["detail"] in ("granted", "already_granted"):
+                deadline = time.monotonic() + min(timeout, 5)
                 while not result["permissions"][permission] and time.monotonic() < deadline:
                     time.sleep(0.5)
-                    result["permissions"] = permission_status(app, library, work)
+                    record(permission_status(app, library, work))
             if not result["permissions"][permission]:
-                result["detail"] = phase["detail"]
+                result["detail"] = (accessibility_guidance(app) if mode == "accessibility"
+                                    else phase["detail"])
                 return result
+    result["phase"] = "runtime"
     result["checks"] = verify_runtime(app, work)
-    result["permissions"] = permission_status(app, library, work)
+    record(permission_status(app, library, work))
     if identity != code_hash(app):
         raise RuntimeError("app identity changed during setup; rerun against the final installed copy")
     result["ready"] = all(result["permissions"].values()) and all(result["checks"].values())
+    result["phase"] = "complete"
     return result
+
+
+def redact(value):
+    if isinstance(value, str):
+        return value.replace(str(Path.home()), "~")
+    if isinstance(value, dict):
+        return {key: redact(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [redact(item) for item in value]
+    return value
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -233,10 +329,15 @@ def main(argv: list[str] | None = None) -> int:
     result = {"ready": False}
     try:
         with tempfile.TemporaryDirectory(prefix="computer-use-permissions.") as temporary:
-            result = prepare(args.app.expanduser().resolve(strict=True), Path(temporary),
-                             args.timeout, args.check)
+            result = prepare(args.app.expanduser().resolve(), Path(temporary),
+                             args.timeout, args.check, result)
     except (OSError, RuntimeError, subprocess.TimeoutExpired, ValueError) as error:
-        result["detail"] = str(error).replace(str(Path.home()), "~")
+        result.update(ready=False, detail=str(error))
+        if result.get("phase") == "accessibility":
+            result["recovery"] = accessibility_guidance(args.app.expanduser().resolve())
+    except KeyboardInterrupt:
+        result.update(ready=False, detail="Setup cancelled; rerun after completing approval.")
+    result = redact(result)
     result["elapsed_seconds"] = round(time.monotonic() - started, 3)
     if args.output:
         args.output.expanduser().write_text(json.dumps(result, indent=2) + "\n")
@@ -248,6 +349,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     print("Computer Use is not ready: " +
           result.get("detail", "required permissions have not been approved"), file=sys.stderr)
+    if result.get("recovery"):
+        print(result["recovery"], file=sys.stderr)
     return 1
 
 

@@ -32,6 +32,10 @@ if [[ -n "$app_version" && -n "$source_app" ]]; then
 fi
 
 plugin_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+if [[ "$EUID" -eq 0 || "$EUID" -ne "$UID" || "$UID" -ne "$(stat -f %u /dev/console)" ]]; then
+    printf 'Run installation as the logged-in desktop user, without sudo. Enter administrator credentials only in macOS dialogs.\n' >&2
+    exit 1
+fi
 if [[ -z "$source_app" ]]; then
     resolve_args=(resolve)
     if [[ -n "$app_version" ]]; then resolve_args+=(--app-version "$app_version"); fi
@@ -69,7 +73,7 @@ manifest = json.loads(path.read_text())
 app = json.loads(Path(sys.argv[2]).read_text())
 version, build = app["version"], app["build"]
 version = version if version.endswith("." + build) else f"{version}.{build}"
-manifest["version"] = f"{version}-local.5"
+manifest["version"] = f"{version}-local.6"
 path.write_text(json.dumps(manifest, indent=2) + "\n")
 PY
 if [[ -e "$source_bundle" || -d "$runtime_docs" ]]; then
