@@ -73,7 +73,7 @@ manifest = json.loads(path.read_text())
 app = json.loads(Path(sys.argv[2]).read_text())
 version, build = app["version"], app["build"]
 version = version if version.endswith("." + build) else f"{version}.{build}"
-manifest["version"] = f"{version}-local.7"
+manifest["version"] = f"{version}-local.9"
 path.write_text(json.dumps(manifest, indent=2) + "\n")
 PY
 if [[ -e "$source_bundle" || -d "$runtime_docs" ]]; then

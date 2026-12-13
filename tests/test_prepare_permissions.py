@@ -118,6 +118,20 @@ class PermissionPreparationTests(unittest.TestCase):
         self.assertFalse(result["ready"])
         setup.verify_runtime.assert_not_called()
 
+    def test_screen_restart_waits_for_fresh_permission_propagation(self):
+        pending = {**GRANTED, "screen_capture": False}
+        setup.run_mode.return_value = {"detail": "restart_required"}
+        with patch.object(setup, "permission_status",
+                          side_effect=[snapshot(self.app, value) for value in
+                                       (pending, pending, GRANTED, GRANTED)]), \
+             patch.object(setup.time, "sleep") as sleep:
+            result = self.prepare()
+        self.assertTrue(result["ready"])
+        sleep.assert_called_once_with(0.5)
+        self.assertEqual([c.args[3] for c in setup.run_mode.call_args_list],
+                         ["stop", "screen"])
+        setup.verify_runtime.assert_called_once_with(self.app, self.work)
+
     def test_identity_change_invalidates_readiness(self):
         setup.code_hash.side_effect = ["before", "after"]
         with patch.object(setup, "permission_status", return_value=snapshot(self.app)):
@@ -216,7 +230,7 @@ class RuntimeWorkflowTests(unittest.TestCase):
             ]}
             process = Mock()
             process.poll.return_value = None
-            with patch.object(setup, "run"), \
+            with patch.object(setup, "run") as run, \
                  patch.object(setup.subprocess, "Popen", return_value=process), \
                  patch.object(setup, "probe", return_value=transcript) as probe, \
                  patch.object(setup, "stop_process") as stop, \
@@ -224,6 +238,8 @@ class RuntimeWorkflowTests(unittest.TestCase):
                  patch.object(setup.time, "sleep") as sleep:
                 checks = setup.verify_runtime(app, work)
             probe.assert_called_once()
+            self.assertNotIn(["/usr/bin/open", "-g", str(app)],
+                             [call.args[0] for call in run.call_args_list])
             self.assertEqual([call["name"] for call in probe.call_args.args[2]],
                              ["list_apps", "get_app_state", "type_text", "get_app_state", "press_key"])
             self.assertTrue(all(checks.values()))

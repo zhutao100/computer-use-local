@@ -1,0 +1,299 @@
+{
+  "verified_on": "2026-12-13",
+  "app_version": "26.1209.1002408",
+  "build": "1002408",
+  "patch_family": "computer-use-arm64-v6",
+  "analysis": {
+    "hopper_version": "6.2.9",
+    "authorization_request_bounds": [
+      "0xe2c",
+      "0x1280"
+    ],
+    "peer_user_call": "0xf64",
+    "publisher_check_branch": [
+      "0xf6c",
+      "0x1074"
+    ],
+    "client_discovery_bounds": [
+      "0x100032f74",
+      "0x100033b10"
+    ],
+    "evidence_scope": "Focused Hopper procedures corroborated by complete bounded LLDB assembly and uncapped Mach-O pattern matching",
+    "hopper_summary_fix_commit": "43165e2"
+  },
+  "original_archive": {
+    "version": "26.1209.1002408",
+    "build": "1002408",
+    "architecture": "arm64",
+    "release": "app-bundles-v2",
+    "archive": "computer-use-1002408-arm64.zip",
+    "sha256": "a5bb8af787ee7ff83664065ab97a4245da8953d8817de96844fe8a1b3bfb6639"
+  },
+  "standalone_archive": {
+    "version": "26.1209.1002408",
+    "build": "1002408",
+    "archive": "computer-use-1002408-arm64-local.zip",
+    "sha256": "2ed638e23aeec9299d8a0c89b4eb553e55e08e0b2c84f22aabd64ee2fc81b132",
+    "bytes": 30444430
+  },
+  "release": {
+    "repository": "zhutao100/computer-use-local",
+    "tag": "app-bundles-v2",
+    "assets": [
+      {
+        "name": "computer-use-1002408-arm64-local.zip",
+        "bytes": 30444430,
+        "digest": "sha256:2ed638e23aeec9299d8a0c89b4eb553e55e08e0b2c84f22aabd64ee2fc81b132"
+      },
+      {
+        "name": "computer-use-1002408-arm64.zip",
+        "bytes": 30738163,
+        "digest": "sha256:a5bb8af787ee7ff83664065ab97a4245da8953d8817de96844fe8a1b3bfb6639"
+      },
+      {
+        "name": "computer-use-1002408-local-manifest.json",
+        "bytes": 10634,
+        "digest": "sha256:d4f668d3e5f514feb66d818f739ebce8028eef44c3c2ce953a35934fad7a0ea6"
+      },
+      {
+        "name": "computer-use-1002408-SHA256SUMS",
+        "bytes": 307,
+        "digest": "sha256:ffde9692c663837da3becac4ef1425fd67e7f98dfa3e548e22414e29c2bb92ec"
+      }
+    ],
+    "all_asset_digests_match_local_files": true,
+    "original_anonymous_download": true,
+    "standalone_anonymous_download": true,
+    "downloaded_executable_hashes_and_modes_match": 6
+  },
+  "binaries": {
+    "Contents/MacOS/SkyComputerUseService": {
+      "source_sha256": "23f6cf55033471d6314f0d60f255cd71fca2e6a6b6dc89789d5b05dae7167dac",
+      "installed_sha256": "2a68dae473658c18cc774a5b536f46984001cac693f9ba9051a1d712c18b080b",
+      "original_signature_valid": true,
+      "local_signature_valid": true,
+      "local_team_identifier": "not set",
+      "local_entitlements": {}
+    },
+    "Contents/SharedSupport/Codex Computer Use Installer.app/Contents/MacOS/Codex Computer Use Installer": {
+      "source_sha256": "af22b2c76d77e01718fa36a2d92d7f6e2049f9a10939f0fa56bc31c212df9754",
+      "installed_sha256": "9c85947bb4285bde4a2c1fb2c1786c8f30a2eab1fb88a08a1e3af90d6b59c93e",
+      "original_signature_valid": true,
+      "local_signature_valid": true,
+      "local_team_identifier": "not set",
+      "local_entitlements": {}
+    },
+    "Contents/SharedSupport/Codex Computer Use Installer.app/Contents/Resources/CodexComputerUseAuthorizationPluginInstallerTool": {
+      "source_sha256": "d785abdeca7f4473121c16f8bc10bab8d706c4e4b44b8fce5a9a44333eb37370",
+      "installed_sha256": "f39f0e659eb1f3325d9ad6167ce6cacc6cc59f33764e5f0ed2a4b2e3e03858de",
+      "original_signature_valid": true,
+      "local_signature_valid": true,
+      "local_team_identifier": "not set",
+      "local_entitlements": {}
+    },
+    "Contents/SharedSupport/Codex Computer Use Installer.app/Contents/Resources/CodexComputerUseAuthorizationPlugin.bundle/Contents/MacOS/CodexComputerUseAuthorizationPlugin": {
+      "source_sha256": "e75be6dd65d5cc613e2eb60c15939ea5820a550b664ba0628c862e7a45b2cc64",
+      "installed_sha256": "30bece1ca35a5a559a8a6256d1de04a9f6f07a4e1fa19ec3a2d0c0c5e29d30f6",
+      "original_signature_valid": true,
+      "local_signature_valid": true,
+      "local_team_identifier": "not set",
+      "local_entitlements": {}
+    },
+    "Contents/SharedSupport/SkyComputerUseClient.app/Contents/MacOS/SkyComputerUseClient": {
+      "source_sha256": "c3ee7d8f20450ad3542ed418bd596e58d09f138568f26eb2c4bbfba298a07177",
+      "installed_sha256": "ea14d8d914ee91e4f05cc9f4259d4053374dfa56e346ce730f7397b8278266e9",
+      "original_signature_valid": true,
+      "local_signature_valid": true,
+      "local_team_identifier": "not set",
+      "local_entitlements": {}
+    },
+    "Contents/SharedSupport/CUALockScreenGuardian.app/Contents/MacOS/CUALockScreenGuardian": {
+      "source_sha256": "2863ff82e0a907c72a4ec1c876edead7281512e81a94e14935ea44b6116fac2e",
+      "installed_sha256": "8aee5dbea4f3c0a02e026a3786c2a5dc9029785f46d000139a62dee16734fa69",
+      "original_signature_valid": true,
+      "local_signature_valid": true,
+      "local_team_identifier": "not set",
+      "local_entitlements": {}
+    }
+  },
+  "patches_per_executable": {
+    "Contents/MacOS/SkyComputerUseService": 7,
+    "Contents/SharedSupport/CUALockScreenGuardian.app/Contents/MacOS/CUALockScreenGuardian": 2,
+    "Contents/SharedSupport/Codex Computer Use Installer.app/Contents/Resources/CodexComputerUseAuthorizationPlugin.bundle/Contents/MacOS/CodexComputerUseAuthorizationPlugin": 1,
+    "Contents/SharedSupport/SkyComputerUseClient.app/Contents/MacOS/SkyComputerUseClient": 9
+  },
+  "sections_and_archives": {
+    "executables": 6,
+    "file_backed_sections_checked": 197,
+    "only_declared_section_edits": true,
+    "original_hashes_unchanged": 6,
+    "local_archive_hashes_and_modes_matched": 6
+  },
+  "removed_requirement_resources": 2,
+  "removed_provisioning_profiles": 2,
+  "remaining_requirement_resources": 0,
+  "remaining_provisioning_profiles": 0,
+  "authorization_protocol": {
+    "binary_sha256": "30bece1ca35a5a559a8a6256d1de04a9f6f07a4e1fa19ec3a2d0c0c5e29d30f6",
+    "results": [
+      {
+        "flavor": "1002408",
+        "response": "ALLOW",
+        "status": 0,
+        "result": 1,
+        "audit_uid": 501
+      },
+      {
+        "flavor": "patched/1002408",
+        "response": "ALLOW",
+        "status": 0,
+        "result": 0,
+        "audit_uid": 501
+      },
+      {
+        "flavor": "patched/1002408",
+        "response": "DENY",
+        "status": 0,
+        "result": 1,
+        "audit_uid": 501
+      }
+    ],
+    "system_login_mechanism_installed": false
+  },
+  "standalone_runtime": {
+    "ready": true,
+    "runtime_symlink_absent": true,
+    "service_preopened": false,
+    "observed_service_is_extracted_bundle": true,
+    "external_desktop_app_or_proxy_required": false,
+    "code_directory_hash": "824b0464612004578a788c6a0f0a5fe163f2f422",
+    "checks": {
+      "list_apps": true,
+      "screenshot": true,
+      "type_text": true,
+      "press_key": true
+    },
+    "session": {
+      "passed": true,
+      "exit_code": 0,
+      "elapsed_seconds": 1.096,
+      "calls": [
+        {
+          "name": "list_apps",
+          "completed": true,
+          "passed": true
+        },
+        {
+          "name": "get_app_state",
+          "completed": true,
+          "passed": true
+        },
+        {
+          "name": "type_text",
+          "completed": true,
+          "passed": true
+        },
+        {
+          "name": "get_app_state",
+          "completed": true,
+          "passed": true
+        },
+        {
+          "name": "press_key",
+          "completed": true,
+          "passed": true
+        }
+      ]
+    },
+    "app_data_approval_rows": 0
+  },
+  "screen_permission_refresh": {
+    "reset_scope": "ScreenCapture for com.openai.sky.CUAService only",
+    "initial_permissions": {
+      "post_event": true,
+      "accessibility": true,
+      "screen_capture": false
+    },
+    "final_permissions": {
+      "post_event": true,
+      "accessibility": true,
+      "screen_capture": true
+    },
+    "request_details": {
+      "screen_capture": "restart_required"
+    },
+    "ready": true,
+    "checks": {
+      "list_apps": true,
+      "screenshot": true,
+      "type_text": true,
+      "press_key": true
+    }
+  },
+  "installed_runtime": {
+    "plugin_version": "26.1209.1002408-local.9",
+    "ready": true,
+    "permissions": {
+      "post_event": true,
+      "accessibility": true,
+      "screen_capture": true
+    },
+    "checks": {
+      "list_apps": true,
+      "screenshot": true,
+      "type_text": true,
+      "press_key": true
+    },
+    "code_directory_hash": "824b0464612004578a788c6a0f0a5fe163f2f422",
+    "session_seconds": 1.126
+  },
+  "compatibility": {
+    "857": {
+      "patch_count": 17,
+      "caller_families": [
+        "legacy"
+      ],
+      "runtime_family": "legacy",
+      "nested_signatures_verified": 6,
+      "native_listing_passed": true,
+      "session_seconds": 0.262,
+      "operation_scope": "listing"
+    },
+    "1002056": {
+      "patch_count": 19,
+      "caller_families": [
+        "swift-26"
+      ],
+      "runtime_family": "swift-26",
+      "nested_signatures_verified": 6,
+      "native_listing_passed": true,
+      "session_seconds": 0.688,
+      "operation_scope": "listing"
+    },
+    "1002408": {
+      "patch_count": 19,
+      "caller_families": [
+        "swift-26"
+      ],
+      "runtime_family": "swift-26",
+      "nested_signatures_verified": 6,
+      "native_listing_passed": true,
+      "session_seconds": 1.096,
+      "operation_scope": "listing, screenshots, text, keyboard"
+    }
+  },
+  "negative_runtime_cases": {
+    "wrong_codex_literal": "expected one pattern match, found 0: ",
+    "different_append_function": "runtime pathname components do not share the reviewed URL append call",
+    "different_environment_fallback": "runtime environment fallback no longer reaches the pathname builder"
+  },
+  "unit_tests_passed": 39,
+  "python_syntax_passed": true,
+  "installer_shell_syntax_passed": true,
+  "limitations": [
+    "Reviewed thin-arm64 layouts only",
+    "One active version per shared service namespace",
+    "Full locked-screen SecurityAgent/guardian cycle not exercised",
+    "Desktop MCP checks cover listing, capture, text, and keyboard, not every action variant"
+  ]
+}

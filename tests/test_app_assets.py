@@ -1,4 +1,5 @@
 import hashlib
+import io
 import json
 from pathlib import Path
 import plistlib
@@ -8,6 +9,7 @@ import sys
 import tempfile
 import unittest
 from unittest.mock import patch
+import urllib.error
 import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
@@ -105,6 +107,42 @@ class AssetTests(unittest.TestCase):
              patch.object(assets.subprocess, "run", return_value=response) as run:
             self.assertEqual(assets.credential("owner/repository"), "test-token")
         self.assertIn("path=owner/repository.git\n", run.call_args.kwargs["input"])
+
+    def test_public_download_uses_entry_release_without_credentials(self):
+        catalog = {"repository": "owner/repository", "release": "old-assets"}
+        entry = {**self.entry, "release": "new-assets"}
+        metadata = json.dumps({"assets": [{"name": entry["archive"], "id": 12}]}).encode()
+        output = self.root / "download.zip"
+        with patch.object(assets.urllib.request, "build_opener") as build_opener, \
+             patch.object(assets, "credential") as credential:
+            opener = build_opener.return_value
+            opener.open.side_effect = [io.BytesIO(metadata), io.BytesIO(b"archive")]
+            assets.download(catalog, entry, output)
+        requests = [call.args[0] for call in opener.open.call_args_list]
+        self.assertTrue(requests[0].full_url.endswith("/releases/tags/new-assets"))
+        self.assertTrue(requests[1].full_url.endswith("/releases/assets/12"))
+        self.assertTrue(all(not request.has_header("Authorization") for request in requests))
+        self.assertEqual(output.read_bytes(), b"archive")
+        credential.assert_not_called()
+
+    def test_private_download_retries_with_process_local_credentials(self):
+        catalog = {"repository": "owner/repository", "release": "private-assets"}
+        metadata = json.dumps({"assets": [{"name": self.entry["archive"], "id": 12}]}).encode()
+        output = self.root / "download.zip"
+        with patch.object(assets.urllib.request, "build_opener") as build_opener, \
+             patch.object(assets, "credential", return_value="test-token") as credential:
+            opener = build_opener.return_value
+            opener.open.side_effect = [
+                urllib.error.HTTPError("https://api.github.com", 404, "Not Found", {}, None),
+                io.BytesIO(metadata), io.BytesIO(b"archive")
+            ]
+            assets.download(catalog, self.entry, output)
+        requests = [call.args[0] for call in opener.open.call_args_list]
+        self.assertFalse(requests[0].has_header("Authorization"))
+        self.assertTrue(all(request.get_header("Authorization") == "Bearer test-token"
+                            for request in requests[1:]))
+        credential.assert_called_once_with("owner/repository")
+        self.assertEqual(output.read_bytes(), b"archive")
 
 
 if __name__ == "__main__":

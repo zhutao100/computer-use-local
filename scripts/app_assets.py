@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Resolve reviewed local app bundles or fetch their pinned private release archives."""
+"""Resolve original local app bundles or fetch their pinned release archives."""
 
 import argparse
 import hashlib
@@ -68,7 +68,7 @@ def credential(repository: str) -> str:
     fields = dict(line.split("=", 1) for line in result.stdout.splitlines() if "=" in line)
     if result.returncode == 0 and fields.get("password"):
         return fields["password"]
-    raise RuntimeError("Private assets require gh/Git HTTPS credentials or GITHUB_AGENTS_TOKEN_FILE")
+    raise RuntimeError("Authenticated downloads require gh/Git HTTPS credentials or GITHUB_AGENTS_TOKEN_FILE")
 
 
 class Redirect(urllib.request.HTTPRedirectHandler):
@@ -80,16 +80,22 @@ class Redirect(urllib.request.HTTPRedirectHandler):
 
 
 def download(catalog: dict, entry: dict, destination: Path) -> None:
-    token = credential(catalog["repository"])
-    headers = {"Authorization": f"Bearer {token}", "User-Agent": "computer-use-local",
-               "Accept": "application/vnd.github+json"}
+    headers = {"User-Agent": "computer-use-local", "Accept": "application/vnd.github+json"}
     repository = catalog["repository"]
     base = f"https://api.github.com/repos/{repository}"
-    tag = urllib.parse.quote(catalog["release"], safe="")
+    tag = urllib.parse.quote(entry.get("release", catalog["release"]), safe="")
     opener = urllib.request.build_opener(Redirect())
     try:
-        with opener.open(urllib.request.Request(f"{base}/releases/tags/{tag}", headers=headers),
-                         timeout=60) as response:
+        url = f"{base}/releases/tags/{tag}"
+        try:
+            response = opener.open(urllib.request.Request(url, headers=headers), timeout=60)
+        except urllib.error.HTTPError as error:
+            if error.code not in (401, 403, 404):
+                raise
+            error.close()
+            headers["Authorization"] = f"Bearer {credential(repository)}"
+            response = opener.open(urllib.request.Request(url, headers=headers), timeout=60)
+        with response:
             release = json.load(response)
         matches = [asset for asset in release["assets"] if asset["name"] == entry["archive"]]
         if len(matches) != 1:

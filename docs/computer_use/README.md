@@ -7,8 +7,9 @@
 - [Installation, validation, and remaining scope](installation.md)
 - [Automatic permission setup and readiness checks](permissions.md)
 - [Version selection, local cache, and private app archives](distribution.md)
-- [Both-build caller/storage analysis and validation](versions.md)
+- [Reviewed caller/storage families and validation](versions.md)
+- [Build 1002408 and standalone delivery](build-1002408.md)
 - `patch-manifest.json`: input/output hashes and exact edits for the default reviewed build; installation generates its active build's runtime copy. The legacy manifest is `evidence/build-857-patches.json`.
 - `evidence/`: focused Hopper and LLDB evidence, when present.
 
-Validated inputs: macOS arm64 build `857` (`1.0`) and build `1002056` (`26.1119.1002056`). Similar layouts can pass the semantic checks; unmatched, partial, or ambiguous families require fresh analysis.
+Reviewed inputs are macOS arm64 builds `857` (`1.0`), `1002056` (`26.1119.1002056`), and `1002408` (`26.1209.1002408`). Per-build verification and its boundaries are linked above. Similar layouts can pass the semantic checks. Unmatched, partial, or ambiguous families require fresh analysis.

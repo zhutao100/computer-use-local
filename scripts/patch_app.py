@@ -64,6 +64,8 @@ EVENT_STREAM_CONFIG = (
     "20appGroupContainerURLy10Foundation0K0VSg_tFZ")
 CONNECTED = Pattern.parse(
     "910003e1/ffc003ff aa1403e0 52800d42 94000000/fc000000 34000000/ff00001f")
+PEER_USER = Pattern.parse(
+    "aa1403e0 aa1503e1 94000000/fc000000 34000000/ff00001f")
 READ_RESPONSE = Pattern.parse(
     "a9007fbf/ffc07fff d10003a1/ffc003ff aa1403e0 528001e2 "
     "94000000/fc000000 aa0003f5 aa1403e0 94000000/fc000000 "
@@ -73,6 +75,21 @@ PEER_MESSAGE = (
     "expectedIdentifier=%@ teamIdentifier=%@ expectedTeamIdentifier=%@")
 OLD_ANALYTICS = "Library/Application Support/Software"
 NEW_ANALYTICS = "Library/Application Support/CodexCUA"
+RUNTIME_APP_LEGACY = Pattern.parse(
+    "90000008/9f00001f 91000108/ffc003ff d1008108 d2800329 f2fa0009 "
+    "d1000d20 b2410101 aa1803e8 52800022 aa1303f4 94000000/fc000000")
+RUNTIME_APP_26 = Pattern.parse(
+    "90000008/9f00001f 91000108/ffc003ff d1008108 d1000e60 b2410101 "
+    "aa1703e8 52800022 aa1803f4 94000000/fc000000")
+RUNTIME_CODEX_LEGACY = Pattern.parse(
+    "d28c65c0 f2ac8de0 f2cf0ca0 aa1903e8 d2fcc001 52800022 94000000/fc000000")
+RUNTIME_CODEX_26 = Pattern.parse(
+    "d28c65c0 f2ac8de0 f2cf0ca0 d2fcc001 52800022 94000000/fc000000")
+RUNTIME_COMPONENT = Pattern.parse(
+    "d28dec60 f2ae0da0 f2ce8ea0 f2ee4ca0 d28ea5a1 f2acae61 f2fd8001")
+RUNTIME_ENV = Pattern.parse(
+    "f9400ae8 f9000bf3 b4000008/ff00001f aa1703e0 94000000/fc000000 "
+    "d289e860 f2a8a880 f2cbeb00 f2e9e900 d288a9a1 f2fd4001")
 
 
 def digest(path: Path) -> str:
@@ -198,9 +215,78 @@ def authorization_peer(plan: Plan) -> None:
     if not bounds[0] <= site < accepted < bounds[1]:
         raise ValueError("socket request control-flow ordering changed")
     if image.word(site) != 0x6F00E400:
+        if (image.unique(PEER_USER, bounds) != site
+                or image.branch_target(site + 8) != image.symbol("_CUALoginAuthorizationPeerIsUser")
+                or not accepted < image.branch_target(site + 12) < bounds[1]):
+            raise ValueError("socket peer-user prelude changed")
+        site += len(PEER_USER.words) * 4
+    if image.word(site) != 0x6F00E400:
         raise ValueError("socket peer validation entry changed")
     plan.edit(site, branch(site, accepted),
               "skip obsolete socket-peer signing check; retain connect, response, and engine result")
+
+
+def standalone_runtime(plan: Plan) -> str:
+    image = plan.image
+    references = image.references(image.string("Codex Computer Use.app", "__cstring"))
+    if len(references) != 1:
+        raise ValueError("expected one runtime app pathname reference")
+    app = references[0]
+    bounds = image.function_bounds(app)
+    families = [
+        ((name, codex, words), image.find(pattern, bounds)) for name, pattern, codex, words in (
+            ("legacy", RUNTIME_APP_LEGACY, RUNTIME_CODEX_LEGACY, 7),
+            ("swift-26", RUNTIME_APP_26, RUNTIME_CODEX_26, 5),
+        )
+    ]
+    present = [(family, sites) for family, sites in families if sites]
+    if len(present) != 1 or present[0][1] != [app]:
+        raise ValueError("expected one reviewed client runtime-discovery family")
+    name, codex_pattern, app_words = present[0][0]
+    legacy = name == "legacy"
+    codex = image.unique(codex_pattern, bounds)
+    component = image.unique(RUNTIME_COMPONENT, bounds)
+    append = image.branch_target(app + (40 if legacy else 32))
+    if (not codex < component < app
+            or image.branch_target(codex + (24 if legacy else 20)) != append
+            or image.branch_target(component + (40 if legacy else 36)) != append):
+        raise ValueError("runtime pathname components do not share the reviewed URL append call")
+    selectors = {}
+    for selector in ("defaultManager", "homeDirectoryForCurrentUser", "mainBundle", "bundleURL"):
+        sites = [site for site in image.references(image.selector(selector))
+                 if bounds[0] <= site < bounds[1]]
+        if len(sites) != 1:
+            raise ValueError(f"expected one runtime-discovery selector {selector}")
+        selectors[selector] = sites[0]
+    root, main = selectors["defaultManager"], selectors["mainBundle"]
+    class_pair = image.address_pair(main - 16)
+    root_pair = image.address_pair(root - 12)
+    if (class_pair is None or root_pair is None
+            or class_pair[1] != "ldr" or root_pair[1] != "ldr"
+            or image.word(main - 12) & 31 or image.word(root - 8) & 31
+            or image.branch_target(root - 4) != image.branch_target(main - 8)
+            or image.branch_target(root + 8) != image.branch_target(main + 8)):
+        raise ValueError("runtime discovery class/selector call layout changed")
+    plan.address_pair(root - 12, class_pair[0], "runtime root class: NSBundle")
+    plan.address_pair(root, image.selector("mainBundle"), "runtime root: main bundle")
+    plan.address_pair(selectors["homeDirectoryForCurrentUser"], image.selector("bundleURL"),
+                      "runtime root URL: bundled native client")
+    # Swift's two-byte small string ".." in x0/x1 replaces each existing path component.
+    parent, tag, nop = 0xD285C5C0, 0xD2FC4001, 0xD503201F
+    words = [parent, nop, nop] + ([image.word(codex + 12)] if legacy else []) + [tag]
+    plan.edit(codex, struct.pack(f"<{len(words)}I", *words), "runtime parent: SharedSupport")
+    plan.edit(component, struct.pack("<7I", parent, tag, *([nop] * 5)),
+              "runtime parent: Contents")
+    plan.edit(app, struct.pack(f"<{app_words}I", parent, tag, *([nop] * (app_words - 2))),
+              "runtime parent: enclosing standalone app")
+    if not legacy:
+        environment = image.unique(RUNTIME_ENV, bounds)
+        target = image.branch_target(environment + 8)
+        if target != codex - 8:
+            raise ValueError("runtime environment fallback no longer reaches the pathname builder")
+        plan.edit(environment + 8, branch(environment + 8, target),
+                  "use enclosing app instead of external CODEX_HOME runtime")
+    return name
 
 
 def create_plan(source: Path):
@@ -235,6 +321,8 @@ def create_plan(source: Path):
             report["caller_families"][str(relative)] = caller_checks(plan)
         if relative in (SERVICE, CLIENT):
             report["storage_getters"][str(relative)] = storage(plan, service=relative == SERVICE)
+        if relative == CLIENT:
+            report["client_runtime_family"] = standalone_runtime(plan)
         if relative == AUTHORIZATION:
             authorization_peer(plan)
         plans[relative] = plan
@@ -283,9 +371,12 @@ def main() -> None:
         manifest = {
             "build": report["bundle_build"], "version": report["bundle_version"],
             "architecture": "arm64",
-            "patch_family": "computer-use-arm64-v4", "mode": "planned" if args.dry_run else "built",
+            "patch_family": "computer-use-arm64-v6", "mode": "planned" if args.dry_run else "built",
             "caller_families": report["caller_families"],
             "storage_getters": report["storage_getters"],
+            "runtime_discovery": {"root": "enclosing app bundle",
+                                  "family": report["client_runtime_family"],
+                                  "external_runtime_link_required": False},
             "bundle_identifier": report["bundle_identifier"],
             "patches": [
                 {"file": str(relative), **edit, "offset": hex(edit["offset"]),

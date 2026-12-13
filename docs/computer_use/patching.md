@@ -2,7 +2,7 @@
 
 ## Supported Family
 
-The builder supports the reviewed `legacy` and `swift-26` thin-arm64 compiler families, verified against builds `857` and `1002056`. It does not select patches from executable hashes or offsets. Another build can be accepted only if the complete executable inventory, namespace, unique family, function-local anchors, and continuations still match.
+The builder supports the reviewed `legacy` and `swift-26` thin-arm64 compiler families in builds `857`, `1002056`, and `1002408`. It does not select patches from executable hashes or offsets. Another build can be accepted only if the complete executable inventory, namespace, unique family, function-local anchors, and continuations still match.
 
 Unreviewed register allocations, arbitrary versions, arm64e, and x86_64 are not supported. Universal input is rejected rather than silently leaving another architecture unmodified.
 
@@ -13,8 +13,9 @@ Unreviewed register allocations, arbitrary versions, arm64e, and x86_64 are not 
 3. Require one Apple-event resolver and one PID/audit-token resolver in each of service and guardian. Verify both production-team literal constructions within their `LC_FUNCTION_STARTS` bounds.
 4. Find each accepted continuation inside that same function and encode the branch from the discovered addresses.
 5. Resolve Objective-C selector references and classify group-container getters by function-local socket/analytics pathname references or the reviewed event-stream configuration call. Recompute both `ADRP` and `LDR` when switching selector pages.
-6. Resolve the authorization plugin's diagnostic CFString, then identify its connect-success and response-reading blocks inside the anchored request function.
-7. Reject missing, ambiguous, overlapping, out-of-range, or unreviewed layouts and active launch/library constraints before building. There is no old-offset fallback.
+6. Resolve the authorization plugin's diagnostic CFString, then identify its connect-success and response-reading blocks inside the anchored request function. Build `1002408` adds a peer-user prelude. Verify its exported helper call and failure edge, preserve that prelude, and branch from the following publisher-check entry.
+7. Anchor client discovery to its app-name literal, three calls to the same URL-append function, and function-local Foundation selectors. Start from the native client's bundle URL and replace the three external-runtime path components with `..`. Preserve URL ownership, the enclosing bundle-ID check, and launch/IPC behavior. The newer family skips the `CODEX_HOME` choice before retaining its existing default-path cleanup.
+8. Reject missing, ambiguous, overlapping, out-of-range, or unreviewed layouts and active launch/library constraints before building. There is no old-offset fallback.
 
 The service and guardian provide independent placements of each family. Negative checks reject zero matches, duplicate/mixed/partial families, and overlapping patches. The newer PID continuation preserves its required stack-buffer setup while skipping only the obsolete requirement work.
 

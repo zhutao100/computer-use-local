@@ -206,7 +206,6 @@ def verify_runtime(app: Path, work: Path) -> dict:
             time.sleep(0.1)
         if not target_report.exists():
             raise RuntimeError("readiness input target did not become ready")
-        run(["/usr/bin/open", "-g", str(app)])
         client = app / CLIENT
         transcript = probe(client, work, [
             {"name": "list_apps", "arguments": {}},
@@ -310,9 +309,13 @@ def prepare(app: Path, work: Path, timeout: float, check_only: bool,
                 print(accessibility_guidance(app), flush=True)
             phase = run_mode(app, library, work, mode, timeout, on_status=record)
             result["request_details"][permission] = phase["detail"]
-            # The live requester's preflight may still be cached after AX calls start working.
+            # Consent updates can lag the process that requested them.
             record(permission_status(app, library, work))
-            if mode == "accessibility" and phase["detail"] in ("granted", "already_granted"):
+            refresh_pending = (
+                mode == "accessibility" and phase["detail"] in ("granted", "already_granted")
+                or mode == "screen" and phase["detail"] == "restart_required"
+            )
+            if refresh_pending:
                 deadline = time.monotonic() + min(timeout, 5)
                 while not result["permissions"][permission] and time.monotonic() < deadline:
                     time.sleep(0.5)

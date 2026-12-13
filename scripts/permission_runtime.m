@@ -354,7 +354,6 @@ static NSString *requestScreen(NSDate *deadline) {
     NSString *identifier = [NSBundle.mainBundle.bundleURL.lastPathComponent
                             stringByAppendingString:@"_Toggle"];
     BOOL pressed = NO;
-    BOOL resetStale = NO;
     BOOL added = NO;
     NSDate *changed = nil;
     while (deadline.timeIntervalSinceNow > 0) {
@@ -364,12 +363,15 @@ static NSString *requestScreen(NSDate *deadline) {
             id section = screenSection(root);
             NSArray *toggles = section ?
                 find((__bridge AXUIElementRef)section, kAXIdentifierAttribute, identifier) : @[];
-            if (section && toggles.count == 0 && !added) {
+            if (section && !added) {
                 added = addScreenApp(root, (__bridge AXUIElementRef)section, deadline);
-                if (added) {
-                    pressed = YES;
-                    changed = NSDate.date;
+                if (!added) {
+                    CFRelease(root);
+                    return @"screen_recording_exact_app_selection_failed";
                 }
+                // Adding the exact copy refreshes a same-name row's signing identity.
+                CFRelease(root);
+                continue;
             }
             if (toggles.count > 1) {
                 CFRelease(root);
@@ -379,15 +381,10 @@ static NSString *requestScreen(NSDate *deadline) {
                 AXUIElementRef toggle = (__bridge AXUIElementRef)toggles.firstObject;
                 NSNumber *enabled = attribute(toggle, kAXValueAttribute);
                 if (!pressed && [enabled isKindOfClass:NSNumber.class]) {
-                    // An enabled row with a failed fresh preflight can retain an old ad-hoc hash.
-                    if (!enabled.boolValue || !resetStale) {
-                        if (AXUIElementPerformAction(toggle, kAXPressAction) == kAXErrorSuccess) {
-                            if (enabled.boolValue) resetStale = YES;
-                            else {
-                                pressed = YES;
-                                changed = NSDate.date;
-                            }
-                        }
+                    if (enabled.boolValue ||
+                        AXUIElementPerformAction(toggle, kAXPressAction) == kAXErrorSuccess) {
+                        pressed = YES;
+                        changed = NSDate.date;
                     }
                 }
                 if (pressed && enabled.boolValue &&

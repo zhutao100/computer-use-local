@@ -1,8 +1,8 @@
 # Script Ownership
 
-- `patch_app.py`: app-specific instruction families, semantic anchors, local storage changes, and copy/sign orchestration.
+- `patch_app.py`: app-specific instruction families, semantic anchors, standalone bundle discovery, local storage changes, and copy/sign orchestration.
 - `install-local.sh`: local marketplace installation, runtime documentation synchronization, and permission preparation.
-- `app_assets.py`: local-first version resolution, pinned private release downloads, metadata-preserving ZIP packaging, and validated extraction.
+- `app_assets.py`: local-first version resolution, pinned release downloads with authentication fallback, metadata-preserving ZIP packaging, and validated extraction.
 - `prepare_permissions.py`: final-app permission checks, consent orchestration, and real MCP screenshot/input verification; `--check` only checks grants.
 - `permission_runtime.m`: temporary in-service AppKit permission workflow, including exact-app System Settings navigation and native password-sheet handoff.
 - `permission_fixture.m`: disposable native text target for independently verifying MCP text and keyboard delivery.
